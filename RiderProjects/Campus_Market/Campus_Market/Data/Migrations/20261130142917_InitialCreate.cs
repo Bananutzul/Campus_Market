@@ -30,6 +30,9 @@ namespace Campus_Market.Data.Migrations
                 columns: table => new
                 {
                     Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    Discriminator = table.Column<string>(type: "nvarchar(21)", maxLength: 21, nullable: false),
+                    Nume = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    Prenume = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     UserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
                     NormalizedUserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
                     Email = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
@@ -48,6 +51,19 @@ namespace Campus_Market.Data.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_AspNetUsers", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Categorii",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Nume = table.Column<string>(type: "nvarchar(75)", maxLength: 75, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Categorii", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -156,6 +172,49 @@ namespace Campus_Market.Data.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
+            migrationBuilder.CreateTable(
+                name: "Anunturi",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Nume = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
+                    Descriere = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: false),
+                    Imagine = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Pret = table.Column<decimal>(type: "decimal(16,2)", precision: 16, scale: 2, nullable: false),
+                    StareProdus = table.Column<int>(type: "int", nullable: false),
+                    StareAprobare = table.Column<int>(type: "int", nullable: false),
+                    FeedbackAdmin = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    VanzatorId = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    CategorieId = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Anunturi", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Anunturi_AspNetUsers_VanzatorId",
+                        column: x => x.VanzatorId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Anunturi_Categorii_CategorieId",
+                        column: x => x.CategorieId,
+                        principalTable: "Categorii",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Anunturi_CategorieId",
+                table: "Anunturi",
+                column: "CategorieId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Anunturi_VanzatorId",
+                table: "Anunturi",
+                column: "VanzatorId");
+
             migrationBuilder.CreateIndex(
                 name: "IX_AspNetRoleClaims_RoleId",
                 table: "AspNetRoleClaims",
@@ -200,6 +259,9 @@ namespace Campus_Market.Data.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
+                name: "Anunturi");
+
+            migrationBuilder.DropTable(
                 name: "AspNetRoleClaims");
 
             migrationBuilder.DropTable(
@@ -213,6 +275,9 @@ namespace Campus_Market.Data.Migrations
 
             migrationBuilder.DropTable(
                 name: "AspNetUserTokens");
+
+            migrationBuilder.DropTable(
+                name: "Categorii");
 
             migrationBuilder.DropTable(
                 name: "AspNetRoles");

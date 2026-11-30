@@ -296,3 +296,4 @@ C:\Users\user\RiderProjects\Campus_Market\Campus_Market\obj\Debug\net10.0\refint
 C:\Users\user\RiderProjects\Campus_Market\Campus_Market\obj\Debug\net10.0\Campus_Market.pdb
 C:\Users\user\RiderProjects\Campus_Market\Campus_Market\obj\Debug\net10.0\Campus_Market.genruntimeconfig.cache
 C:\Users\user\RiderProjects\Campus_Market\Campus_Market\obj\Debug\net10.0\ref\Campus_Market.dll
+C:\Users\user\RiderProjects\Campus_Market\Campus_Market\obj\Debug\net10.0\Campus_Market.sourcelink.json

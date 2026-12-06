@@ -15,7 +15,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Campus_Market")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4361d7f8a04ec7241441ea82cca8937a8ad2ac38")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+05817184a9abb970c8b7e872b3aa2338ac437014")]
 [assembly: System.Reflection.AssemblyProductAttribute("Campus_Market")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Campus_Market")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

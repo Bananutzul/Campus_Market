@@ -21,7 +21,7 @@ var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
-    await IdentitySeeder.SeedAsync(scope.ServiceProvider, app.Configuration);
+    IdentitySeeder.Initialize(scope.ServiceProvider);
 }
 
 // Configure the HTTP request pipeline.

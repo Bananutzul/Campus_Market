@@ -155,6 +155,11 @@ namespace Campus_Market.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Descriere")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
                     b.Property<string>("Nume")
                         .IsRequired()
                         .HasMaxLength(75)
@@ -171,16 +176,19 @@ namespace Campus_Market.Data.Migrations
                         new
                         {
                             Id = 1,
+                            Descriere = "Descriere Manuale",
                             Nume = "Manuale și cursuri"
                         },
                         new
                         {
                             Id = 2,
+                            Descriere = "Descriere Electronice",
                             Nume = "Electronice"
                         },
                         new
                         {
                             Id = 3,
+                            Descriere = "Descriere Mobilier Camin",
                             Nume = "Mobilier de cămin"
                         });
                 });

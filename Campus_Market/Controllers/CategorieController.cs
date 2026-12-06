@@ -38,13 +38,16 @@ public class CategoriiController : Controller
     [Authorize(Roles = Roluri.Administrator)]
     public async Task<IActionResult> Show(int id)
     {
-        Categorie? category = await _db.Categorii.FindAsync(id);
+        Categorie? category = await _db.Categorii
+            .Include(c => c.Anunturi)
+            .FirstOrDefaultAsync(c => c.Id == id);
 
         if (category is null)
         {
             return NotFound();
         }
 
+        ViewBag.Message = TempData["message"];
         return View(category);
     }
 
@@ -103,7 +106,7 @@ public class CategoriiController : Controller
 
         if (ModelState.IsValid)
         {   
-            var nume = category.Nume.Trim();
+            var nume = requestCategory.Nume.Trim();
 
             if (await _db.Categorii.AnyAsync(c => c.Nume == nume && c.Id != id))
             {
@@ -112,9 +115,10 @@ public class CategoriiController : Controller
             }
             
             category.Nume = requestCategory.Nume;
+            category.Descriere = requestCategory.Descriere;
             await _db.SaveChangesAsync();
             TempData["message"] = "Categoria a fost editata";
-            return RedirectToAction("Index");
+            return RedirectToAction("Show", new { id = category.Id});
         }
         
         return View(requestCategory);

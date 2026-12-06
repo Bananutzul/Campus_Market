@@ -8,6 +8,10 @@ public class Categorie
     [Required(ErrorMessage = "Numele categoriei e obligatoriu")]
     [StringLength(75)]
     public string Nume { get; set; } =  string.Empty;
+    
+    [Required(ErrorMessage = "Descrierea categoriei e obligatorie")]
+    [StringLength(1000)]
+    public string Descriere { get; set; } = string.Empty;
 
     public ICollection<Anunt> Anunturi { get; set; } = new List<Anunt>();
 

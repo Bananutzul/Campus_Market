@@ -27,8 +27,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         modelBuilder.Entity<Categorie>().HasIndex(c => c.Nume).IsUnique();
 
         modelBuilder.Entity<Categorie>().HasData(
-            new Categorie { Id = 1, Nume = "Manuale și cursuri" },
-            new Categorie { Id = 2, Nume = "Electronice" },
-            new Categorie { Id = 3, Nume = "Mobilier de cămin" });
+            new Categorie { Id = 1, Nume = "Manuale și cursuri", Descriere = "Descriere Manuale"},
+            new Categorie { Id = 2, Nume = "Electronice", Descriere = "Descriere Electronice" },
+            new Categorie { Id = 3, Nume = "Mobilier de cămin" , Descriere = "Descriere Mobilier Camin"});
     }
 }

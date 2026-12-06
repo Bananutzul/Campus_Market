@@ -3,10 +3,12 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
+#pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
+
 namespace Campus_Market.Data.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialCreate : Migration
+    public partial class InitCreate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -30,9 +32,8 @@ namespace Campus_Market.Data.Migrations
                 columns: table => new
                 {
                     Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    Discriminator = table.Column<string>(type: "nvarchar(21)", maxLength: 21, nullable: false),
-                    Nume = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    Prenume = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    Nume = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Prenume = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     UserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
                     NormalizedUserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
                     Email = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
@@ -202,7 +203,17 @@ namespace Campus_Market.Data.Migrations
                         column: x => x.CategorieId,
                         principalTable: "Categorii",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.InsertData(
+                table: "Categorii",
+                columns: new[] { "Id", "Nume" },
+                values: new object[,]
+                {
+                    { 1, "Manuale și cursuri" },
+                    { 2, "Electronice" },
+                    { 3, "Mobilier de cămin" }
                 });
 
             migrationBuilder.CreateIndex(
@@ -253,6 +264,12 @@ namespace Campus_Market.Data.Migrations
                 column: "NormalizedUserName",
                 unique: true,
                 filter: "[NormalizedUserName] IS NOT NULL");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Categorii_Nume",
+                table: "Categorii",
+                column: "Nume",
+                unique: true);
         }
 
         /// <inheritdoc />

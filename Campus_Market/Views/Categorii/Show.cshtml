@@ -1,0 +1,46 @@
+﻿@model Campus_Market.Models.Categorie
+
+@{
+    ViewData["Title"] = "Afisare categorie";
+}
+
+@if (ViewBag.Message != null)
+{
+    <h2 class="alert alert-success p-3 rounded-3 text-center mb-5">@ViewBag.Message</h2>
+}
+
+<br/>
+
+<div class="d-flex justify-content-center">
+    <a class="btn btn-outline-success" asp-controller="Categorii" asp-action="Index">Afisare categorii</a>
+</div>
+
+<br/>
+
+<div class="card">
+    
+    <div class="card-body d-flex flex-column justify-content-center align-items-center">
+        
+        <h3 class="card-title alert-success py-3 px-3 rounded-2 align-content-center"><i class="bi bi-tag"></i> @Model.Nume</h3>
+        
+        <br/>
+        
+        <h5 class="card-body alert-success "> @Model.Descriere</h5>
+        
+    </div>
+    
+    <br/>
+    
+    <div class="d-flex flex-row justify-content-center p-3 gap-2">
+        
+        <a class="btn btn-success" asp-controller="Categorii" asp-action="Edit" asp-route-id="@Model.Id">Editeaza categoria</a>
+        
+        <form method="post" asp-controller="Categorii" asp-action="Delete" asp-route-id="@Model.Id"
+              onsubmit="return confirm('Se vor sterge si cele @Model.Anunturi.Count anunturi din aceasta categorie. Continuati?');">
+            
+            <button class="btn btn-danger" type="submit">Sterge categoria</button>
+            
+        </form>
+    </div>
+    
+</div>

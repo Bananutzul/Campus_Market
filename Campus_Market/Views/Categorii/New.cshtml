@@ -1,0 +1,44 @@
+﻿@model Campus_Market.Models.Categorie
+
+@{
+    ViewData["Title"] = "Adaugare categorie";
+}
+
+
+@if (ViewBag.Message != null)
+{
+    <h2 class="alert alert-success p-3 rounded-3 text-center mb-5">@ViewBag.Message</h2>
+}
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-6 offset-3">
+            
+            <form method="post" asp-controller="Categorii" asp-action="New">
+                
+                <div class="form-group">
+                    <label asp-for="Nume" class="form-label">Numele categoriei</label>
+                    <br/>
+                    
+                    <input asp-for="Nume" class="form-control" />
+                    
+                    <span asp-validation-for="Nume" class="text-danger"></span>
+                    <br/>
+                    
+                    <label asp-for="Descriere" class="form-label">Descriere</label>
+                    
+                    <br/>
+                    
+                    <textarea asp-for="Descriere" class="form-control"></textarea>
+                    
+                    <span asp-validation-for="Descriere" class="text-danger"></span>
+                    <br/><br/>
+                </div>
+                
+                <button class="btn btn-success" type="submit">Adauga categoria</button>
+                
+            </form>
+            
+        </div>
+    </div>
+</div>

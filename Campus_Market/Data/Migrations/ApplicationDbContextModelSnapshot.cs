@@ -193,6 +193,36 @@ namespace Campus_Market.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Campus_Market.Models.CerereVanzator", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("DataCerere")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DataRaspuns")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasFilter("[Status] = 0");
+
+                    b.ToTable("CereriVanzator");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")
@@ -347,6 +377,17 @@ namespace Campus_Market.Data.Migrations
                     b.Navigation("Categorie");
 
                     b.Navigation("Vanzator");
+                });
+
+            modelBuilder.Entity("Campus_Market.Models.CerereVanzator", b =>
+                {
+                    b.HasOne("Campus_Market.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

@@ -31,12 +31,22 @@ public class CerereVanzatorController : Controller
         }
 
         var cereri = await _db.Cereri.Include(c => c.User)
-            .OrderBy(c => c.Status)
-            .ThenBy(c => c.DataCerere)
+            .AsNoTracking() // doar afisate datele
             .ToListAsync();
 
-        ViewBag.Cereri = cereri;
-        return View();
+        var model = new CereriAdminViewModel
+        {
+            InAsteptare = cereri
+                .Where(c => c.Status == StareAprobare.InAsteptare)
+                .OrderBy(c => c.DataCerere)
+                .ToList(),
+            Istoric = cereri
+                .Where(c => c.Status != StareAprobare.InAsteptare)
+                .OrderBy(c => c.DataCerere)
+                .ToList()
+        };
+        
+        return View(model);
     }
 
     [HttpPost]
@@ -75,9 +85,9 @@ public class CerereVanzatorController : Controller
         if (cerere is null || cerere.User is null)
             return NotFound();
 
-        if (cerere.Status == StareAprobare.Aprobat)
+        if (cerere.Status != StareAprobare.InAsteptare)
         {
-            TempData["message"] = "Cererea deja a fost aprobata";
+            TempData["message"] = "Cererea deja a fost rezolvata";
             return RedirectToAction("Index");
         }
 
@@ -111,6 +121,12 @@ public class CerereVanzatorController : Controller
             .FirstOrDefaultAsync(c => c.Id == id);
 
         if (cerere is null || cerere.User is null) return NotFound();
+        
+        if (cerere.Status != StareAprobare.InAsteptare)
+        {
+            TempData["message"] = "Cererea deja a fost rezolvata";
+            return RedirectToAction("Index");
+        }
 
         var model = new RespingereViewModel
         {
@@ -133,38 +149,16 @@ public class CerereVanzatorController : Controller
 
         var cerere = await _db.Cereri.FindAsync(model.Id);
         if (cerere is null) return NotFound();
+            
+        if (cerere.Status != StareAprobare.InAsteptare)
+        {
+            TempData["message"] = "Cererea deja a fost rezolvata";
+            return RedirectToAction("Index");
+        }
 
         cerere.Status = StareAprobare.Respins;
         cerere.MotivRespingere = model.Motiv.Trim();
         cerere.DataRaspuns = DateTime.UtcNow;
-        
-        var user = await _userManager.FindByIdAsync(cerere.UserId);
-
-        if (user != null)
-        {
-            if (await _userManager.IsInRoleAsync(user, Roluri.Vanzator))
-            {
-                var scoateRol = await _userManager.RemoveFromRoleAsync(user, Roluri.Vanzator);
-
-                if (!scoateRol.Succeeded)
-                {
-                    TempData["message"] = "Rolul de vanzator nu a putut fi eliminat";
-                    return RedirectToAction("Index", "CerereVanzator");
-                }
-            }
-
-            if (!await _userManager.IsInRoleAsync(user, Roluri.Utilizator))
-            {
-                var rezultat = await _userManager.AddToRoleAsync(user, Roluri.Utilizator);
-
-                if (!rezultat.Succeeded)
-                {
-                    TempData["message"] = "Rolul nu a putut fi acordat";
-                    return RedirectToAction("Index");
-                }
-            }
-        }
-
         await _db.SaveChangesAsync();
 
         TempData["message"] = "Cererea a fost respinsa"; 

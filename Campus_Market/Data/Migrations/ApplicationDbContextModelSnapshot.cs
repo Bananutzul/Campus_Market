@@ -207,6 +207,10 @@ namespace Campus_Market.Data.Migrations
                     b.Property<DateTime?>("DataRaspuns")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("MotivRespingere")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
@@ -220,7 +224,7 @@ namespace Campus_Market.Data.Migrations
                         .IsUnique()
                         .HasFilter("[Status] = 0");
 
-                    b.ToTable("CereriVanzator");
+                    b.ToTable("Cereri");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>

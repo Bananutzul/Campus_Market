@@ -1,0 +1,22 @@
+﻿@model Campus_Market.Models.RespingereViewModel;
+
+<h2 class="text-center text-dark">Introdu mesajul de respingere</h2>
+
+<br/>
+<br/>
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-6 offset-3">
+            <form method="post" class="d-flex row gap-3 justify-content-between align-items-center" asp-controller="CerereVanzator" asp-action="Respinge">
+                <input type="hidden" asp-for="Id"/>
+                <textarea asp-for="Motiv" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="Motiv" class="text-danger"></span>
+
+                
+                <button class="btn btn-danger" type="submit">Respinge cererea</button>
+                <a class="btn btn-outline-success" asp-controller="CerereVanzator" asp-action="Index">Anuleaza</a>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿@using Microsoft.AspNetCore.Identity
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8"/>
@@ -19,7 +20,7 @@
                     aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
-            <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+            <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between align-items-center">
                 <ul class="navbar-nav flex-grow-1">
                     <li class="nav-item">
                         <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
@@ -32,6 +33,25 @@
                     {
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Categorii" asp-action="Index">Categorii</a>
+                        </li>
+                        
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="CerereVanzator" asp-action="Index">Cereri</a>
+                        </li>
+                    }
+                    
+                    @{
+                        var rolAfisat = User.IsInRole(Roluri.Administrator) ? "Admin" :
+                            User.IsInRole(Roluri.Vanzator) ? "Vanzator" :
+                            User.IsInRole(Roluri.Utilizator) ? "User" : null;
+                    }
+                    
+                    @if (rolAfisat != null)
+                    {
+                        <li class="nav-item d-flex align-items-center mx-lg-2">
+                            <span class="badge rounded-pill text-bg-light border text-dark">
+                                Rol : @rolAfisat
+                            </span>
                         </li>
                     }
                 </ul>

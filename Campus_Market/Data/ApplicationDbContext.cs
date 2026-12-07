@@ -9,6 +9,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 {
     public DbSet<Categorie> Categorii => Set<Categorie>();
     public DbSet<Anunt> Anunturi => Set<Anunt>();
+    public DbSet<CerereVanzator> Cereri => Set<CerereVanzator>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -22,7 +23,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
         modelBuilder.Entity<Anunt>()
             .HasOne(a => a.Vanzator).WithMany(u => u.Anunturi).HasForeignKey(a => a.VanzatorId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Restrict); // nu se sterge vanzatorul daca se sterg anunturile lui
 
         modelBuilder.Entity<Categorie>().HasIndex(c => c.Nume).IsUnique();
 
@@ -30,5 +31,10 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             new Categorie { Id = 1, Nume = "Manuale și cursuri", Descriere = "Descriere Manuale"},
             new Categorie { Id = 2, Nume = "Electronice", Descriere = "Descriere Electronice" },
             new Categorie { Id = 3, Nume = "Mobilier de cămin" , Descriere = "Descriere Mobilier Camin"});
+
+        modelBuilder.Entity<CerereVanzator>().HasOne(c => c.User).WithMany().HasForeignKey(a => a.UserId);
+        
+        // nu poate avea un user mai multe cereri in asteptare
+        modelBuilder.Entity<CerereVanzator>().HasIndex(c => c.UserId).HasFilter("[Status] = 0").IsUnique();
     }
 }

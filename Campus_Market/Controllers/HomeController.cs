@@ -8,6 +8,11 @@ public class HomeController : Controller
 {
     public IActionResult Index()
     {
+        if (TempData.ContainsKey("message"))
+        {
+            ViewBag.Message = TempData["message"];
+        }
+
         return View();
     }
 

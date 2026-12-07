@@ -2,7 +2,7 @@
 
 public enum StareAprobare
 {
-    Aprobat,
-    InAsteptare,
-    Respins
+    InAsteptare = 0,
+    Aprobat = 1,
+    Respins = 2
 }

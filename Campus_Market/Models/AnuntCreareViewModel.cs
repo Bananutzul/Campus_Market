@@ -21,7 +21,7 @@ public class AnuntCreareViewModel
     
     public StareProdus StareProdus { get; set; }
     
-    public IFormFile? imagine { get; set; }
+    public IFormFile? Imagine { get; set; }
     
     [Required(ErrorMessage = "Alege o categorie")]
     public int? CategorieId { get; set; }

@@ -14,11 +14,14 @@ public class AnunturiController : Controller
 
     private readonly ApplicationDbContext _db;
     private readonly UserManager<ApplicationUser> _userManager;
+    public IWebHostEnvironment _env;
 
-    public AnunturiController(ApplicationDbContext db, UserManager<ApplicationUser> userManager)
+    public AnunturiController(ApplicationDbContext db, UserManager<ApplicationUser> userManager,
+        IWebHostEnvironment env)
     {
         _db = db;
         _userManager = userManager;
+        _env = env;
     }
 
     [HttpGet]
@@ -35,6 +38,21 @@ public class AnunturiController : Controller
 
         ViewBag.Anunturi = anunturi;
         return View();
+    }
+
+    [HttpGet]
+    [Authorize(Roles = $"{Roluri.Administrator},{Roluri.Vanzator}")]
+    public async Task<IActionResult> Show(int id)
+    {
+        Anunt? anunt = await _db.Anunturi.FirstOrDefaultAsync(c => c.Id == id);
+
+        if (anunt == null)
+        {
+            return NotFound();
+        }
+
+        ViewBag.Message = TempData["message"];
+        return View(anunt);
     }
 
     [HttpGet]
@@ -73,6 +91,25 @@ public class AnunturiController : Controller
             ModelState.AddModelError(nameof(model.StareProdus), "Starea produsului trebuie selectata");
         }
 
+        string? extensie = null;
+
+        if (model.Imagine != null && model.Imagine.Length > 0)
+        {
+            var extensiiAcceptate = new[] {".jpg", ".jpeg", ".png", ".webp"};
+            extensie = Path.GetExtension(model.Imagine.FileName).ToLowerInvariant();
+
+            if (!extensiiAcceptate.Contains(extensie))
+            {
+                ModelState.AddModelError(nameof(model.Imagine), "Doar fisiere de tipul" +
+                                                                ".jpg, .jpeg, .png si .webp sunt acceptate");
+            }
+
+            if (model.Imagine.Length > 5 * 1024 * 1024)
+            {
+                ModelState.AddModelError(nameof(model.Imagine), "Fisierul depaseste limita de 5Mb");
+            }
+        }        
+        
         if (!ModelState.IsValid)
         {
             var categorii = await _db.Categorii.OrderBy(c => c.Nume)
@@ -83,10 +120,30 @@ public class AnunturiController : Controller
             return View(model);
         }
 
+        string? caleImagine = null;
+
+        if (model.Imagine != null && model.Imagine.Length > 0)
+        {
+            string folderDestinatie = Path.Combine(_env.WebRootPath, "images", "anunturi");
+            
+            Directory.CreateDirectory(folderDestinatie);
+
+            string numeFisierUnic = $"{Guid.NewGuid()}{extensie}";
+            string caleCompleta = Path.Combine(folderDestinatie, numeFisierUnic);
+
+            using (var fileStream = new FileStream(caleCompleta, FileMode.Create))
+            {
+                await model.Imagine.CopyToAsync(fileStream);
+            }
+
+            caleImagine = $"/images/anunturi/{numeFisierUnic}";
+        }
+
         var anunt = new Anunt
         {
             Nume = model.Nume.Trim(),
             Descriere = model.Descriere.Trim(),
+            Imagine = caleImagine,
             Pret = model.Pret,
             Stoc = model.Stoc,
             CategorieId = model.CategorieId.Value,
@@ -97,6 +154,7 @@ public class AnunturiController : Controller
         
         _db.Anunturi.Add(anunt);
         await _db.SaveChangesAsync();
-        
+
+        TempData["message"] = "Anuntul a fost adaugat si trimis spre aprobare";
         return RedirectToAction("Index");
     } }

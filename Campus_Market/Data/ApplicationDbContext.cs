@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Campus_Market.Models;
+using Campus_Market.Models.Enums;
+using Microsoft.AspNetCore.Identity;
 
 namespace Campus_Market.Data;
 
@@ -26,7 +28,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             .OnDelete(DeleteBehavior.Restrict); // nu se sterge vanzatorul daca se sterg anunturile lui
 
         modelBuilder.Entity<Categorie>().HasIndex(c => c.Nume).IsUnique();
-
+        
         modelBuilder.Entity<Categorie>().HasData(
             new Categorie { Id = 1, Nume = "Manuale și cursuri", Descriere = "Descriere Manuale"},
             new Categorie { Id = 2, Nume = "Electronice", Descriere = "Descriere Electronice" },

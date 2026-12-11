@@ -14,7 +14,7 @@
     <div class="row">
         <div class="col-6 offset-3">
             
-            <form method="post" asp-controller="Anunturi" asp-action="New">
+            <form method="post" asp-controller="Anunturi" asp-action="New" enctype="multipart/form-data">
                 
                 <div class="form-group">
                     <label asp-for="Nume" class="form-label">Numele anuntului</label>
@@ -42,6 +42,12 @@
                     <label asp-for="Stoc" class="form-label">Stoc</label>
                     <br/>
                     <input asp-for="Stoc" type="number" step="1" min="1" class="form-control"></input>
+                    <br/>
+                    
+                    <label asp-for="Imagine" class="form-label">Imagine (optional)</label>
+                    <br/>
+                    <input asp-for="Imagine" type="file" class="form-control" accept="image/*"></input>
+                    <span asp-validation-for="Imagine" class="text-danger"></span>
                     <br/>
                     
                     <label asp-for="StareProdus" class="form-label">Stare produs</label>

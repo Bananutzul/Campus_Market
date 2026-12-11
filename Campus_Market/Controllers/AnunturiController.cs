@@ -33,6 +33,8 @@ public class AnunturiController : Controller
         }
 
         var anunturi = await _db.Anunturi
+            .Include(c => c.Vanzator)
+            .Include(c => c.Categorie)
             .OrderBy(c => c.Nume)
             .ToListAsync();
 
@@ -44,7 +46,10 @@ public class AnunturiController : Controller
     [Authorize(Roles = $"{Roluri.Administrator},{Roluri.Vanzator}")]
     public async Task<IActionResult> Show(int id)
     {
-        Anunt? anunt = await _db.Anunturi.FirstOrDefaultAsync(c => c.Id == id);
+        Anunt? anunt = await _db.Anunturi
+            .Include(c => c.Categorie)
+            .Include(c => c.Vanzator)
+            .FirstOrDefaultAsync(c => c.Id == id);
 
         if (anunt == null)
         {
@@ -157,4 +162,153 @@ public class AnunturiController : Controller
 
         TempData["message"] = "Anuntul a fost adaugat si trimis spre aprobare";
         return RedirectToAction("Index");
-    } }
+    }
+
+    [HttpGet]
+    [Authorize(Roles = $"{Roluri.Administrator},{Roluri.Vanzator}")]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var anunt = await _db.Anunturi.FirstOrDefaultAsync(c => c.Id == id);
+        
+        if (anunt == null)
+        {
+            return NotFound();
+        }
+
+        var userId = _userManager.GetUserId(User);
+
+        if (userId == null)
+            return Challenge();
+
+        if (userId != anunt.VanzatorId && !User.IsInRole(Roluri.Administrator))
+        {
+            TempData["message"] = "Jhonule nu ai voie sa editezi un anunt ce nu iti apartine";
+            return RedirectToAction(nameof(Index));
+        }
+        
+        var anuntModel = new AnuntEditViewModel
+        {
+            Id = anunt.Id,
+            Nume = anunt.Nume,
+            Descriere = anunt.Descriere,
+            ImagineCurenta = anunt.Imagine,
+            Pret = anunt.Pret,
+            Stoc = anunt.Stoc,
+            CategorieId = anunt.CategorieId,
+            StareProdus =  anunt.StareProdus,
+            Categorii = await _db.Categorii.OrderBy(c => c.Nume)
+                .Select(c => new SelectListItem(c.Nume, c.Id.ToString()))
+                .ToListAsync()
+        };
+
+        return View(anuntModel);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = $"{Roluri.Administrator},{Roluri.Vanzator}")]
+    public async Task<IActionResult> Edit(int id, AnuntEditViewModel model)
+    {
+        Anunt? anunt = await _db.Anunturi.FirstOrDefaultAsync(c => c.Id == id);
+
+        if (anunt == null)
+        {
+            return NotFound();
+        }
+        
+        var userId = _userManager.GetUserId(User);
+
+        if (userId == null)
+            return Challenge();
+
+        if (userId != anunt.VanzatorId && !User.IsInRole(Roluri.Administrator))
+        {
+            TempData["message"] = "Jhonule nu ai voie sa editezi un anunt ce nu iti apartine";
+            return RedirectToAction(nameof(Index));
+        }
+        
+        if (!model.CategorieId.HasValue || !await _db.Categorii.AnyAsync(c => c.Id == model.CategorieId))
+        {
+            ModelState.AddModelError(nameof(model.CategorieId), "Categoria trebuie selectata");
+        }
+
+        if (!Enum.IsDefined(typeof(StareProdus), model.StareProdus))
+        {
+            ModelState.AddModelError(nameof(model.StareProdus), "Starea produsului trebuie selectata");
+        }
+
+        string? extensie = null;
+
+        if (model.Imagine != null && model.Imagine.Length > 0)
+        {
+            var extensiiAcceptate = new[] {".jpg", ".jpeg", ".png", ".webp"};
+            extensie = Path.GetExtension(model.Imagine.FileName).ToLowerInvariant();
+
+            if (!extensiiAcceptate.Contains(extensie))
+            {
+                ModelState.AddModelError(nameof(model.Imagine), "Doar fisiere de tipul" +
+                                                                ".jpg, .jpeg, .png si .webp sunt acceptate");
+            }
+
+            if (model.Imagine.Length > 5 * 1024 * 1024)
+            {
+                ModelState.AddModelError(nameof(model.Imagine), "Fisierul depaseste limita de 5Mb");
+            }
+        }
+
+        if (!ModelState.IsValid)
+        {
+            model.Categorii = await _db.Categorii.OrderBy(c => c.Nume)
+                .Select(c => new SelectListItem(c.Nume, c.Id.ToString()))
+                .ToListAsync();
+
+            model.ImagineCurenta = anunt.Imagine;
+            
+            return View(model);
+        }
+        
+        if (model.Imagine != null && model.Imagine.Length > 0)
+        {
+            string folderDestinatie = Path.Combine(_env.WebRootPath, "images", "anunturi");
+            
+            Directory.CreateDirectory(folderDestinatie);
+
+            string numeFisierUnic = $"{Guid.NewGuid()}{extensie}";
+            string caleCompleta = Path.Combine(folderDestinatie, numeFisierUnic);
+
+            using (var fileStream = new FileStream(caleCompleta, FileMode.Create))
+            {
+                await model.Imagine.CopyToAsync(fileStream);
+            }
+
+            if (!string.IsNullOrEmpty(anunt.Imagine))
+            {
+                string caleVeche = Path.Combine(_env.WebRootPath, anunt.Imagine.TrimStart('/'));
+
+                if (System.IO.File.Exists(caleVeche))
+                {
+                    System.IO.File.Delete(caleVeche);
+                }
+            }
+
+            anunt.Imagine = $"/images/anunturi/{numeFisierUnic}";
+        }
+
+        anunt.Nume = model.Nume.Trim();
+        anunt.Descriere = model.Descriere.Trim();
+        anunt.Pret = model.Pret;
+        anunt.Stoc = model.Stoc;
+        anunt.CategorieId = model.CategorieId.Value;
+        anunt.StareProdus = model.StareProdus;
+
+        if (!User.IsInRole(Roluri.Administrator))
+        {
+            anunt.StareAprobare = StareAprobare.InAsteptare;
+        }
+
+        await _db.SaveChangesAsync();
+
+        TempData["message"] = "Anuntul a fost editat";
+        return  RedirectToAction("Show", new {id = anunt.Id});
+    }
+}

@@ -19,10 +19,17 @@
 
 <div class="card">
     
-    <div class="card-body d-flex flex-column justify-content-center align-items-center">
+    <div class="card-body d-flex flex-column justify-content-center align-items-center gap-1">
         
-        <h3 class="card-title alert-success py-3 px-3 rounded-2 align-content-center"><i class="bi bi-tag"></i> @Model.Nume</h3>
+        <div class="card-body d-flex flex-column justify-content-center align-items-center">
+            <h3 class="card-title alert-success py-3 px-3 rounded-2 align-content-center"><i class="bi bi-tag"></i> @Model.Nume</h3>
+            
+            <div class="d-flex column justify-content-between align-items-center gap-4">
+                <p class="text-dark">Vanzator : @Model.Vanzator.Prenume @Model.Vanzator.Nume</p>
+                <p class="text-dark">Categorie : @Model.Categorie.Nume</p>
+            </div>
         
+        </div>
         <br/>
         
         <p class="card-body align-content-center text-dark">Pret : @Model.Pret Lei</p> 

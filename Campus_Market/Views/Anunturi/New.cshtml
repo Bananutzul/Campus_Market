@@ -5,7 +5,6 @@
     ViewData["Title"] = "Adaugare anunt";
 }
 
-
 @if (ViewBag.Message != null)
 {
     <h2 class="alert alert-success p-3 rounded-3 text-center mb-5">@ViewBag.Message</h2>
@@ -35,10 +34,28 @@
                     <span asp-validation-for="Descriere" class="text-danger"></span>
                     <br/>
                     
+                    <label asp-for="Pret" class="form-label">Pret</label>
+                    <br/>
+                    <input asp-for="Pret" type="number" step="0.01" min="0.01" class="form-control"></input>
+                    <br/>
+                    
+                    <label asp-for="Stoc" class="form-label">Stoc</label>
+                    <br/>
+                    <input asp-for="Stoc" type="number" step="1" min="1" class="form-control"></input>
+                    <br/>
+                    
+                    <label asp-for="StareProdus" class="form-label">Stare produs</label>
+                    <select asp-for="StareProdus" asp-items="Html.GetEnumSelectList<StareProdus>()" class="form-select">
+                        <option value="">Alege starea produsului</option>
+                    </select>
+                    <span asp-validation-for="StareProdus" class="text-danger"></span>
+                    <br/>
+                    
                     <label asp-for="CategorieId" class="form-label">Categorie</label>
                     <select asp-for="CategorieId" asp-items="Model.Categorii" class="form-select">
                         <option value="">Alege categoria</option>
                     </select>
+                    <span asp-validation-for="CategorieId" class="text-danger"></span>
                     
                     <br/>
                     <br/>

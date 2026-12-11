@@ -17,6 +17,8 @@ public class AnuntCreareViewModel
     [Range(0.01, 100000, ErrorMessage = "Pretul trebuie sa fie un numar pozitiv")]
     public decimal Pret { get; set; }
     
+    public int Stoc { get; set; }
+    
     public StareProdus StareProdus { get; set; }
     
     public IFormFile? imagine { get; set; }

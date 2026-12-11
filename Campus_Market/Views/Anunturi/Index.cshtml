@@ -1,0 +1,17 @@
+﻿@model Campus_Market.Models.Anunt;
+
+@{
+    ViewData["Title"] = "Anunturi";
+}
+
+@if (ViewData["message"] != null)
+{
+    <h2 class="btn-outline-success">@ViewBag.Message</h2>
+}
+
+<h2 class="text-dark text-center">Anunturi Index (test)</h2>
+
+<br/>
+<br/>
+
+<a class="btn btn-success" asp-controller="Anunturi" asp-action="New" >Adauga un anunt</a>

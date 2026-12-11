@@ -59,6 +59,9 @@ namespace Campus_Market.Data.Migrations
                     b.Property<int>("StareProdus")
                         .HasColumnType("int");
 
+                    b.Property<int>("Stoc")
+                        .HasColumnType("int");
+
                     b.Property<string>("VanzatorId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");

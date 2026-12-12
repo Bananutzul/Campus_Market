@@ -1,0 +1,8 @@
+.git
+.idea
+.vs
+.env
+.env.*
+**/bin
+**/obj
+**/app.db

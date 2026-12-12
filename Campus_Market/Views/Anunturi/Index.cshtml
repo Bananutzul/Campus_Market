@@ -7,18 +7,18 @@
 
 @if (ViewData["message"] != null)
 {
-    <h2 class="btn-outline-success">@ViewBag.Message</h2>
+    <h2 class="alert @ViewBag.Alert text-center mt-3">@ViewBag.Message</h2>
 }
 
 <h2 class="text-dark text-center mt-5">Anunturi Index (test)</h2>
 
-<br/>
 <br/>
 
 <div class="d-flex justify-content-center align-items-center mt-5">
     <a class="btn btn-success" asp-controller="Anunturi" asp-action="New" >Adauga un anunt</a>
 </div>
 
+<br/>
 <br/>
 
 @foreach (var anunt in ViewBag.Anunturi)
@@ -28,10 +28,17 @@
             
             <h4 class="card-title mb-0"><i class="bi bi-tag"></i>@anunt.Nume</h4>
             
+            <h4 class="card-title mb-0"><i class="bi bi-globe"></i> @anunt.Vanzator.UserName</h4>
+            
+            <h5 class="card-title mb-0"> Categorie : @anunt.Categorie.Nume</h5>
+            
             <div class="d-flex gap-2">
                 <a class="btn btn-success" asp-controller="Anunturi" asp-action="Show" asp-route-id="@anunt.Id">Afisare anunt</a>
                 <a class="btn btn-outline-success" asp-action="Edit" asp-route-id="@anunt.Id">Editeaza anuntul</a>
-                <a class="btn btn-danger" asp-action="Delete" asp-route-id="@anunt.Id">Sterge anuntul</a>
+                <form method="post" asp-controller="Anunturi" asp-action="Delete" asp-route-id="@anunt.Id">
+                    <button class="btn btn-danger" type="submit">Sterge anuntul</button>
+            
+                </form>
                 </div>
             
         </div>

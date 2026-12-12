@@ -12,6 +12,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Categorie> Categorii => Set<Categorie>();
     public DbSet<Anunt> Anunturi => Set<Anunt>();
     public DbSet<CerereVanzator> Cereri => Set<CerereVanzator>();
+    public DbSet<CerereAnunt> CereriAnunturi => Set<CerereAnunt>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

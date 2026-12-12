@@ -164,8 +164,15 @@ public class AnunturiController : Controller
             VanzatorId = userId,
             StareAprobare = StareAprobare.InAsteptare
         };
+
+        var cerere = new CerereAnunt
+        {
+            Anunt = anunt,
+            DataCreare = DateTime.UtcNow
+        };
         
         _db.Anunturi.Add(anunt);
+        _db.CereriAnunturi.Add(cerere);
         await _db.SaveChangesAsync();
 
         TempData["message"] = "Anuntul a fost adaugat si trimis spre aprobare";
@@ -314,7 +321,22 @@ public class AnunturiController : Controller
 
         if (!User.IsInRole(Roluri.Administrator))
         {
+            bool existaCerereActiva = await _db.CereriAnunturi
+                .AnyAsync(c => c.AnuntId == anunt.Id && c.DataRaspuns == null);
+
+            if (!existaCerereActiva)
+            {
+                var cerereNoua = new CerereAnunt
+                {
+                    Anunt = anunt,
+                    DataCreare = DateTime.UtcNow
+                };
+                
+                _db.CereriAnunturi.Add(cerereNoua);
+            }
+
             anunt.StareAprobare = StareAprobare.InAsteptare;
+            
         }
 
         await _db.SaveChangesAsync();

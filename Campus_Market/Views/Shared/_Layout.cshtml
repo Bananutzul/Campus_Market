@@ -1,64 +1,82 @@
-﻿@using Microsoft.AspNetCore.Identity
+﻿@using Campus_Market.Models
+@{
+    var esteAutentificat = User.Identity?.IsAuthenticated == true;
+    var esteAdministrator = User.IsInRole(Roluri.Administrator);
+    var esteVanzator = User.IsInRole(Roluri.Vanzator);
+    var esteUtilizator = User.IsInRole(Roluri.Utilizator);
+    var rolAfisat = esteAdministrator ? "Administrator" :
+        esteVanzator ? "Vânzător" :
+        esteUtilizator ? "Utilizator" : null;
+}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ro">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>@ViewData["Title"] - Campus_Market</title>
+    <title>@ViewData["Title"] - Campus Market</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
     <link rel="stylesheet" href="~/Campus_Market.styles.css" asp-append-version="true"/>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
-<body>
+<body class="d-flex flex-column">
 <header>
-    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-        <div class="container-fluid">
-            <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Campus_Market</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+    <nav class="navbar navbar-expand-xl navbar-light bg-white border-bottom box-shadow mb-3">
+        <div class="container">
+            <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Campus Market</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar"
                     aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
-            <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between align-items-center">
-                <ul class="navbar-nav flex-grow-1">
+            <div class="collapse navbar-collapse" id="mainNavbar">
+                <ul class="navbar-nav me-auto mb-2 mb-xl-0">
                     <li class="nav-item">
                         <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-dark" asp-area="" asp-controller="Anunturi" asp-action="Index">Anunturi</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-dark" asp-area="" asp-controller="Anunturi" asp-action="New">Creeaza anunt (test)</a>
-                    </li>
-                    
-                    @if (User.IsInRole(Roluri.Administrator))
+                    @if (esteAutentificat)
                     {
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Categorii" asp-action="Index">Categorii</a>
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Anunturi" asp-action="Index">Anunțuri</a>
                         </li>
-                        
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="CerereVanzator" asp-action="Index">Cereri</a>
-                        </li>
-                    }
-                    
-                    @{
-                        var rolAfisat = User.IsInRole(Roluri.Administrator) ? "Admin" :
-                            User.IsInRole(Roluri.Vanzator) ? "Vanzator" :
-                            User.IsInRole(Roluri.Utilizator) ? "User" : null;
-                    }
-                    
-                    @if (rolAfisat != null)
-                    {
-                        <li class="nav-item d-flex align-items-center mx-lg-2">
-                            <span class="badge rounded-pill text-bg-light border text-dark">
-                                Rol : @rolAfisat
-                            </span>
-                        </li>
+
+                        @if (esteAdministrator || esteVanzator)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Anunturi" asp-action="New">Adaugă anunț</a>
+                            </li>
+                        }
+
+                        @if (esteUtilizator && !esteAdministrator && !esteVanzator)
+                        {
+                            <li class="nav-item">
+                                <form class="m-0" asp-area="" asp-controller="CerereVanzator" asp-action="Trimite">
+                                    <button type="submit" class="nav-link btn btn-link text-dark">Solicită rol de vânzător</button>
+                                </form>
+                            </li>
+                        }
+
+                        @if (esteAdministrator)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Categorii" asp-action="Index">Categorii</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="CerereVanzator" asp-action="Index">Cereri vânzători</a>
+                            </li>
+                        }
+
+                        @if (rolAfisat != null)
+                        {
+                            <li class="nav-item d-flex align-items-center mt-2 mt-xl-0 mx-xl-2">
+                                <span class="badge rounded-pill text-bg-light border text-dark">
+                                    @rolAfisat
+                                </span>
+                            </li>
+                        }
                     }
                 </ul>
                 <partial name="_LoginPartial"/>
@@ -66,15 +84,15 @@
         </div>
     </nav>
 </header>
-<div class="container">
+<div class="container flex-grow-1">
     <main role="main" class="pb-3">
         @RenderBody()
     </main>
 </div>
 
-<footer class="border-top footer text-muted">
+<footer class="border-top text-muted py-3 mt-auto">
     <div class="container">
-        &copy; 2026 - Campus_Market - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+        &copy; 2026 - Campus Market - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
     </div>
 </footer>
 <script src="~/lib/jquery/dist/jquery.min.js"></script>

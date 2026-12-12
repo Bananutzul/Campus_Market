@@ -25,13 +25,9 @@ public class AnunturiController : Controller
     }
 
     [HttpGet]
+    [Authorize]
     public async Task<IActionResult> Index()
     {
-        var userId = _userManager.GetUserId(User);
-
-        if (userId == null)
-            return Challenge();
-        
         if (TempData.ContainsKey("message"))
         {
             ViewBag.Message = TempData["message"];

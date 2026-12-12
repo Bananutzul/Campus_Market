@@ -196,6 +196,35 @@ namespace Campus_Market.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Campus_Market.Models.CerereAnunt", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AnuntId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DataCreare")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DataRaspuns")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("MesajRespingere")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AnuntId")
+                        .IsUnique()
+                        .HasFilter("[DataRaspuns] IS NULL");
+
+                    b.ToTable("CerereAnunt");
+                });
+
             modelBuilder.Entity("Campus_Market.Models.CerereVanzator", b =>
                 {
                     b.Property<int>("Id")
@@ -384,6 +413,17 @@ namespace Campus_Market.Data.Migrations
                     b.Navigation("Categorie");
 
                     b.Navigation("Vanzator");
+                });
+
+            modelBuilder.Entity("Campus_Market.Models.CerereAnunt", b =>
+                {
+                    b.HasOne("Campus_Market.Models.Anunt", "Anunt")
+                        .WithMany()
+                        .HasForeignKey("AnuntId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Anunt");
                 });
 
             modelBuilder.Entity("Campus_Market.Models.CerereVanzator", b =>

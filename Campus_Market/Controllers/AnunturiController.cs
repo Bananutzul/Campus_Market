@@ -27,15 +27,22 @@ public class AnunturiController : Controller
     [HttpGet]
     public async Task<IActionResult> Index()
     {
+        var userId = _userManager.GetUserId(User);
+
+        if (userId == null)
+            return Challenge();
+        
         if (TempData.ContainsKey("message"))
         {
             ViewBag.Message = TempData["message"];
+            ViewBag.Alert = TempData["alert"];
         }
 
         var anunturi = await _db.Anunturi
             .Include(c => c.Vanzator)
             .Include(c => c.Categorie)
-            .OrderBy(c => c.Nume)
+            .OrderBy(c => c.Categorie.Nume)
+            .ThenBy(c => c.Nume)
             .ToListAsync();
 
         ViewBag.Anunturi = anunturi;
@@ -57,6 +64,7 @@ public class AnunturiController : Controller
         }
 
         ViewBag.Message = TempData["message"];
+        ViewBag.Alert = TempData["alert"];
         return View(anunt);
     }
 
@@ -161,6 +169,7 @@ public class AnunturiController : Controller
         await _db.SaveChangesAsync();
 
         TempData["message"] = "Anuntul a fost adaugat si trimis spre aprobare";
+        TempData["alert"] = "alert-success";
         return RedirectToAction("Index");
     }
 
@@ -183,6 +192,7 @@ public class AnunturiController : Controller
         if (userId != anunt.VanzatorId && !User.IsInRole(Roluri.Administrator))
         {
             TempData["message"] = "Jhonule nu ai voie sa editezi un anunt ce nu iti apartine";
+            TempData["alert"] = "alert-danger";
             return RedirectToAction(nameof(Index));
         }
         
@@ -224,6 +234,7 @@ public class AnunturiController : Controller
         if (userId != anunt.VanzatorId && !User.IsInRole(Roluri.Administrator))
         {
             TempData["message"] = "Jhonule nu ai voie sa editezi un anunt ce nu iti apartine";
+            TempData["alert"] = "alert-danger";
             return RedirectToAction(nameof(Index));
         }
         
@@ -309,6 +320,47 @@ public class AnunturiController : Controller
         await _db.SaveChangesAsync();
 
         TempData["message"] = "Anuntul a fost editat";
+        TempData["alert"] = "alert-success";
         return  RedirectToAction("Show", new {id = anunt.Id});
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = $"{Roluri.Administrator},{Roluri.Vanzator}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        Anunt? anunt = await _db.Anunturi.FirstOrDefaultAsync(a => a.Id == id);
+
+        if (anunt == null)
+            return NotFound();
+        
+        var userId = _userManager.GetUserId(User);
+
+        if (userId == null)
+            return Challenge();
+
+        if (userId != anunt.VanzatorId && !User.IsInRole(Roluri.Administrator))
+        {
+            TempData["message"] = "Nu ai voie sa stergi un anunt ce nu iti apartine";
+            TempData["alert"] = "alert-danger";
+            return RedirectToAction(nameof(Index));
+        }
+
+        _db.Remove(anunt);
+        await _db.SaveChangesAsync();
+        
+        if (!string.IsNullOrEmpty(anunt.Imagine))
+        {
+            string caleImg = Path.Combine(_env.WebRootPath, anunt.Imagine.TrimStart('/'));
+
+            if (System.IO.File.Exists(caleImg))
+            {
+                System.IO.File.Delete(caleImg);
+            }
+        }
+        
+        TempData["message"] = "Anuntul a fost sters";
+        TempData["alert"] = "alert-success";
+        return RedirectToAction(nameof(Index));
     }
 }

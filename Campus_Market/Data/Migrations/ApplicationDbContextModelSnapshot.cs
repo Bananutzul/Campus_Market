@@ -222,7 +222,7 @@ namespace Campus_Market.Data.Migrations
                         .IsUnique()
                         .HasFilter("[DataRaspuns] IS NULL");
 
-                    b.ToTable("CerereAnunt");
+                    b.ToTable("CereriAnunturi");
                 });
 
             modelBuilder.Entity("Campus_Market.Models.CerereVanzator", b =>

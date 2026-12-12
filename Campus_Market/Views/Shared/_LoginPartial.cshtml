@@ -6,7 +6,7 @@
 <ul class="navbar-nav">
     @if (SignInManager.IsSignedIn(User))
     {
-        @if (User.IsInRole(Roluri.Utilizator))
+        @if (User.IsInRole(Roluri.Utilizator) && !User.IsInRole(Roluri.Vanzator))
         {
             <li class="nav-item">
                 <form class="form-inline" asp-area="" asp-controller="CerereVanzator" asp-action="Trimite">

@@ -36,7 +36,10 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
         modelBuilder.Entity<CerereVanzator>().HasOne(c => c.User).WithMany().HasForeignKey(a => a.UserId);
         
-        // nu poate avea un user mai multe cereri in asteptare
         modelBuilder.Entity<CerereVanzator>().HasIndex(c => c.UserId).HasFilter("[Status] = 0").IsUnique();
+        
+        modelBuilder.Entity<CerereAnunt>().HasOne(c => c.Anunt).WithMany().HasForeignKey(a => a.AnuntId);
+        
+        modelBuilder.Entity<CerereAnunt>().HasIndex(c => c.AnuntId).HasFilter("[DataRaspuns] IS NULL").IsUnique();
     }
 }

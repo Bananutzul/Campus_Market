@@ -42,49 +42,25 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Anunturi" asp-action="Index">Anunțuri</a>
                         </li>
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="meniuCategorii" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                Categorii
-                            </a>
-                            <div class="dropdown-menu" aria-labelledby="meniuCategorii">
-                                @await Component.InvokeAsync("MeniuCategorii")
-                            </div>
+                        
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="CerereVanzator" asp-action="Index">Cereri</a>
                         </li>
-
-                        @if (esteAdministrator || esteVanzator)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Anunturi" asp-action="New">Adaugă anunț</a>
-                            </li>
-                        }
-
-                        @if (esteUtilizator && !esteAdministrator && !esteVanzator)
-                        {
-                            <li class="nav-item">
-                                <form class="m-0" asp-area="" asp-controller="CerereVanzator" asp-action="Trimite">
-                                    <button type="submit" class="nav-link btn btn-link text-dark">Solicită rol de vânzător</button>
-                                </form>
-                            </li>
-                        }
-
-                        @if (esteAdministrator)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Categorii" asp-action="Index">Gestionează categorii</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="CerereVanzator" asp-action="Index">Cereri vânzători</a>
-                            </li>
-                        }
-
-                        @if (rolAfisat != null)
-                        {
-                            <li class="nav-item d-flex align-items-center mt-2 mt-xl-0 mx-xl-2">
-                                <span class="badge rounded-pill text-bg-light border text-dark">
-                                    @rolAfisat
-                                </span>
-                            </li>
-                        }
+                    }
+                    
+                    @{
+                        var rolAfisat = User.IsInRole(Roluri.Administrator) ? "Admin" :
+                            User.IsInRole(Roluri.Vanzator) ? "Vanzator" :
+                            User.IsInRole(Roluri.Utilizator) ? "User" : null;
+                    }
+                    
+                    @if (rolAfisat != null)
+                    {
+                        <li class="nav-item d-flex align-items-center mx-lg-2">
+                            <span class="badge rounded-pill text-bg-light border text-dark">
+                                Rol : @rolAfisat
+                            </span>
+                        </li>
                     }
                 </ul>
                 <partial name="_LoginPartial"/>

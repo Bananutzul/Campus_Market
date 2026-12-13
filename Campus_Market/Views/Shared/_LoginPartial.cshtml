@@ -5,6 +5,15 @@
 <ul class="navbar-nav flex-column flex-xl-row align-items-xl-center gap-xl-1">
     @if (SignInManager.IsSignedIn(User))
     {
+        @if (User.IsInRole(Roluri.Utilizator) && !User.IsInRole(Roluri.Vanzator))
+        {
+            <li class="nav-item">
+                <form class="form-inline" asp-area="" asp-controller="CerereVanzator" asp-action="Trimite">
+                    <button type="submit" class="nav-link btn btn-link text-dark">Trimite cerere</button>
+                </form>
+            </li>
+        }
+        
         <li class="nav-item">
             <a class="nav-link text-dark text-break" asp-area="Identity" asp-page="/Account/Manage/Index" title="Manage">Hello @User.Identity?.Name!</a>
         </li>

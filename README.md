@@ -7,7 +7,6 @@ Ai nevoie de Docker Desktop pornit în modul Linux containers.
 În PowerShell, din directorul proiectului:
 
 ```powershell
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 docker compose up --build -d
 docker compose ps
 ```

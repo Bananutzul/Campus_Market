@@ -42,6 +42,14 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Anunturi" asp-action="Index">Anunțuri</a>
                         </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="meniuCategorii" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Categorii
+                            </a>
+                            <div class="dropdown-menu" aria-labelledby="meniuCategorii">
+                                @await Component.InvokeAsync("MeniuCategorii")
+                            </div>
+                        </li>
 
                         @if (esteAdministrator || esteVanzator)
                         {
@@ -62,7 +70,7 @@
                         @if (esteAdministrator)
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Categorii" asp-action="Index">Categorii</a>
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Categorii" asp-action="Index">Gestionează categorii</a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-area="" asp-controller="CerereVanzator" asp-action="Index">Cereri vânzători</a>

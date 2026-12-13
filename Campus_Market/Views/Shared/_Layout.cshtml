@@ -7,6 +7,12 @@
     var rolAfisat = esteAdministrator ? "Administrator" :
         esteVanzator ? "Vânzător" :
         esteUtilizator ? "Utilizator" : null;
+    var toastMessage = TempData["message"] as string;
+    var alertClass = TempData["alert"] as string;
+    var toastHeaderClass = alertClass?.Contains("danger") == true ? "bg-danger text-white"
+        : alertClass?.Contains("warning") == true ? "bg-warning text-dark"
+        : alertClass?.Contains("success") == true ? "bg-success text-white"
+        : "bg-primary text-white";
 }
 <!DOCTYPE html>
 <html lang="ro">
@@ -79,9 +85,37 @@
         &copy; 2026 - Campus Market - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
     </div>
 </footer>
+@if (!string.IsNullOrWhiteSpace(toastMessage))
+{
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1080">
+        <div id="appToast" class="toast border-0 shadow" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="5000">
+            <div class="toast-header @toastHeaderClass">
+                <strong class="me-auto">
+                    @(alertClass?.Contains("danger") == true ? "Eroare" :
+                      alertClass?.Contains("warning") == true ? "Atenționare" :
+                      "Campus Market")
+                </strong>
+                <button type="button" class="btn-close @(alertClass?.Contains("danger") == true || alertClass?.Contains("success") == true ? "btn-close-white" : "")"
+                        data-bs-dismiss="toast" aria-label="Închide"></button>
+            </div>
+            <div class="toast-body">@toastMessage</div>
+        </div>
+    </div>
+}
 <script src="~/lib/jquery/dist/jquery.min.js"></script>
 <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 <script src="~/js/site.js" asp-append-version="true"></script>
+@if (!string.IsNullOrWhiteSpace(toastMessage))
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const toastElement = document.getElementById("appToast");
+            if (toastElement) {
+                bootstrap.Toast.getOrCreateInstance(toastElement).show();
+            }
+        });
+    </script>
+}
 @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

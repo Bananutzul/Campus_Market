@@ -9,11 +9,6 @@
     var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
 }
 
-@if (ViewData["message"] != null)
-{
-    <h2 class="alert @ViewBag.Alert text-center mt-3">@ViewBag.Message</h2>
-}
-
 @if (ViewBag.CategorieSelectata is Campus_Market.Models.Categorie categorieSelectata)
 {
     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mt-5">

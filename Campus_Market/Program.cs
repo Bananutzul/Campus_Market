@@ -26,6 +26,8 @@ var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
+    var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    dbContext.Database.Migrate();
     IdentitySeeder.Initialize(scope.ServiceProvider);
 }
 
@@ -42,8 +44,11 @@ else
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();
 app.UseRouting();
+app.UseStatusCodePagesWithReExecute("/Home/StatusCodePage", "?code={0}");
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();

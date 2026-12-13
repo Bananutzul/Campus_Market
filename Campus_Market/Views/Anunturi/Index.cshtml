@@ -1,28 +1,50 @@
-﻿@using Microsoft.AspNetCore.Identity
+﻿@using Campus_Market.Models
 @model Campus_Market.Models.Anunt;
 
 @{
     ViewData["Title"] = "Anunturi";
+    var anunturi = (List<Anunt>)ViewBag.Anunturi;
+    var esteAdministrator = User.IsInRole(Roluri.Administrator);
+    var esteVanzator = User.IsInRole(Roluri.Vanzator);
+    var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
 }
 
-@if (ViewData["message"] != null)
+@if (ViewBag.CategorieSelectata is Campus_Market.Models.Categorie categorieSelectata)
 {
-    <h2 class="alert @ViewBag.Alert text-center mt-3">@ViewBag.Message</h2>
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mt-5">
+        <h2 class="text-dark mb-0">@categorieSelectata.Nume</h2>
+        <a class="btn btn-outline-secondary" asp-controller="Anunturi" asp-action="Index">Toate anunțurile</a>
+    </div>
+}
+else
+{
+    <h2 class="text-dark text-center mt-5">Anunțuri</h2>
 }
 
-<h2 class="text-dark text-center mt-5">Anunturi Index (test)</h2>
-
 <br/>
 
-<div class="d-flex justify-content-center align-items-center mt-5">
-    <a class="btn btn-success" asp-controller="Anunturi" asp-action="New" >Adauga un anunt</a>
-</div>
-
-<br/>
-<br/>
-
-@foreach (var anunt in ViewBag.Anunturi)
+@if (esteAdministrator || esteVanzator)
 {
+    <div class="d-flex justify-content-center align-items-center mt-5">
+        <a class="btn btn-success" asp-controller="Anunturi" asp-action="New">Adaugă un anunț</a>
+    </div>
+}
+
+<br/>
+<br/>
+
+@if (anunturi.Count == 0)
+{
+    <div class="alert alert-info mt-4">
+        Nu există anunțuri@(ViewBag.CategorieSelectata is Campus_Market.Models.Categorie categorieFaraAnunturi ? $" în categoria „{categorieFaraAnunturi.Nume}”" : "").
+    </div>
+}
+
+@foreach (var anunt in anunturi)
+{
+    var poateAdministraAnuntul = esteAdministrator ||
+        (esteVanzator && (string)anunt.VanzatorId == userId);
+
     <div class="card mb-2">
         <div class="card-body d-flex justify-content-between align-items-center">
             
@@ -33,13 +55,18 @@
             <h5 class="card-title mb-0"> Categorie : @anunt.Categorie.Nume</h5>
             
             <div class="d-flex gap-2">
-                <a class="btn btn-success" asp-controller="Anunturi" asp-action="Show" asp-route-id="@anunt.Id">Afisare anunt</a>
-                <a class="btn btn-outline-success" asp-action="Edit" asp-route-id="@anunt.Id">Editeaza anuntul</a>
-                <form method="post" asp-controller="Anunturi" asp-action="Delete" asp-route-id="@anunt.Id">
-                    <button class="btn btn-danger" type="submit">Sterge anuntul</button>
-            
-                </form>
-                </div>
+                @if (esteAdministrator || esteVanzator)
+                {
+                    <a class="btn btn-success" asp-controller="Anunturi" asp-action="Show" asp-route-id="@anunt.Id">Afișează anunțul</a>
+                }
+                @if (poateAdministraAnuntul)
+                {
+                    <a class="btn btn-outline-success" asp-action="Edit" asp-route-id="@anunt.Id">Editează anunțul</a>
+                    <form method="post" asp-controller="Anunturi" asp-action="Delete" asp-route-id="@anunt.Id">
+                        <button class="btn btn-danger" type="submit">Șterge anunțul</button>
+                    </form>
+                }
+            </div>
             
         </div>
     </div>

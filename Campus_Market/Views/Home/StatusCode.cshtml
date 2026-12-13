@@ -1,0 +1,25 @@
+@{
+    var code = ViewData["StatusCode"] as int? ?? 0;
+    var isForbidden = code == 403;
+    var isNotFound = code == 404;
+    var title = isForbidden ? "Acces interzis"
+        : isNotFound ? "Pagina nu a fost găsită"
+        : $"Eroare {code}";
+    var message = isForbidden
+        ? "Nu aveți permisiunea necesară pentru a accesa această pagină."
+        : isNotFound
+            ? "Pagina pe care o căutați nu există sau a fost mutată."
+            : "A apărut o problemă în timpul procesării cererii.";
+    ViewData["Title"] = title;
+}
+
+<div class="d-flex align-items-center justify-content-center py-5">
+    <div class="text-center" style="max-width: 620px;">
+        <div class="display-1 fw-bold text-primary mb-2">@code</div>
+        <h1 class="h2 mb-3">@title</h1>
+        <p class="lead text-muted mb-4">@message</p>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary">
+            <i class="bi bi-house-door me-2"></i>Înapoi la pagina principală
+        </a>
+    </div>
+</div>

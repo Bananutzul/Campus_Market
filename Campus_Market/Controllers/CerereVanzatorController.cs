@@ -25,6 +25,10 @@ public class CerereVanzatorController : Controller
     [Authorize(Roles = Roluri.Administrator)]
     public async Task<IActionResult> Index()
     {
+        var userId = _userManager.GetUserId(User);
+
+        if (userId == null)
+            return Challenge();
         if (TempData.ContainsKey("message"))
         {
             ViewBag.Message = TempData["message"];
@@ -50,6 +54,7 @@ public class CerereVanzatorController : Controller
     }
 
     [HttpPost]
+    [Authorize(Roles = Roluri.Utilizator)]
     public async Task<IActionResult> Trimite()
     {
         if (User.IsInRole(Roluri.Administrator) || User.IsInRole(Roluri.Vanzator))

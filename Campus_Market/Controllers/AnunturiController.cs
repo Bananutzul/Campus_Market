@@ -25,22 +25,44 @@ public class AnunturiController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> Index()
+    [Authorize]
+    public async Task<IActionResult> Index(int? categorieId)
     {
-        var userId = _userManager.GetUserId(User);
-
-        if (userId == null)
-            return Challenge();
-        
         if (TempData.ContainsKey("message"))
         {
             ViewBag.Message = TempData["message"];
             ViewBag.Alert = TempData["alert"];
         }
 
-        var anunturi = await _db.Anunturi
+        if (categorieId.HasValue)
+        {
+            var categorie = await _db.Categorii
+                .AsNoTracking()
+                .FirstOrDefaultAsync(c => c.Id == categorieId.Value);
+
+            if (categorie is null)
+            {
+                return NotFound();
+            }
+
+            ViewBag.CategorieSelectata = categorie;
+        }
+
+       IQueryable<Anunt> query = _db.Anunturi
             .Include(c => c.Vanzator)
-            .Include(c => c.Categorie)
+            .Include(c => c.Categorie);
+
+        if (!User.IsInRole(Roluri.Administrator) && !User.IsInRole(Roluri.Vanzator))
+        {
+            query = query.Where(a => a.StareAprobare == StareAprobare.Aprobat);
+        }
+
+        if (categorieId.HasValue)
+        {
+            query = query.Where(a => a.CategorieId == categorieId.Value);
+        }
+
+        var anunturi = await query
             .OrderBy(c => c.Categorie.Nume)
             .ThenBy(c => c.Nume)
             .ToListAsync();

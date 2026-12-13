@@ -48,9 +48,14 @@ public class AnunturiController : Controller
             ViewBag.CategorieSelectata = categorie;
         }
 
-        IQueryable<Anunt> query = _db.Anunturi
+       IQueryable<Anunt> query = _db.Anunturi
             .Include(c => c.Vanzator)
             .Include(c => c.Categorie);
+
+        if (!User.IsInRole(Roluri.Administrator) && !User.IsInRole(Roluri.Vanzator))
+        {
+            query = query.Where(a => a.StareAprobare == StareAprobare.Aprobat);
+        }
 
         if (categorieId.HasValue)
         {

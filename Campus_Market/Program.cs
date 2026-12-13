@@ -44,9 +44,11 @@ else
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();
 app.UseRouting();
 app.UseStatusCodePagesWithReExecute("/Home/StatusCodePage", "?code={0}");
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();

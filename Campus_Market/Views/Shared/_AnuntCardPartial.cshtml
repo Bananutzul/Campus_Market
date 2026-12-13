@@ -1,0 +1,14 @@
+@model Campus_Market.Models.Anunt
+
+<div class="card-body">
+    @if (!string.IsNullOrWhiteSpace(Model.Imagine))
+    {
+        <img src="@Model.Imagine" alt="@Model.Nume" class="anunt-card-image" />
+    }
+
+    <h5 class="card-title mt-2">@Model.Nume</h5>
+    <p class="mb-1">@Model.Pret.ToString("0.00") lei</p>
+    <p class="text-muted mb-0">
+        Stare: @Html.DisplayFor(m => m.StareProdus)
+    </p>
+</div>

@@ -1,8 +1,35 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@using Campus_Market.Models
+@{
+    ViewData["Title"] = "Campus Market";
+    var anunturi = (List<Anunt>)ViewBag.Anunturi;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="text-center py-5">
+    <h1>Campus Market</h1>
+    <p>Descoperă și oferă produse în comunitatea campusului.</p>
+    <a class="btn btn-success" asp-controller="Anunturi" asp-action="Index">
+        Vezi anunțurile
+    </a>
+</section>
+
+<h2 class="mb-3">Cele mai recente anunțuri</h2>
+
+@if (anunturi.Count == 0)
+{
+    <p>Momentan nu există anunțuri aprobate.</p>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var anunt in anunturi)
+        {
+            <div class="card-body d-flex justify-content-between align-items-center gap-3">
+            <partial name="_AnuntCardPartial" model="anunt" />
+
+            <h5 class="mb-0">Vânzător: @anunt.Vanzator.UserName</h5>
+            <h5 class="mb-0">Categorie: @anunt.Categorie.Nume</h5>
+
+            </div>
+        }
+    </div>
+}

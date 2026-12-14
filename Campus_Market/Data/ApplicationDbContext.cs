@@ -13,6 +13,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Anunt> Anunturi => Set<Anunt>();
     public DbSet<CerereVanzator> Cereri => Set<CerereVanzator>();
     public DbSet<CerereAnunt> CereriAnunturi => Set<CerereAnunt>();
+    public DbSet<Recenzie> Recenzii => Set<Recenzie>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -35,6 +36,17 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             new Categorie { Id = 2, Nume = "Electronice", Descriere = "Descriere Electronice" },
             new Categorie { Id = 3, Nume = "Mobilier de cămin" , Descriere = "Descriere Mobilier Camin"});
 
+        modelBuilder.Entity<Recenzie>()
+            .HasOne(r => r.Anunt)
+            .WithMany(a => a.Recenzii)
+            .HasForeignKey(r => r.AnuntId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<Recenzie>()
+            .HasOne(r => r.Utilizator)
+            .WithMany(u => u.Recenzii)
+            .HasForeignKey(r => r.UtilizatorId)
+            .OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<CerereVanzator>().HasOne(c => c.User).WithMany().HasForeignKey(a => a.UserId);
         
         modelBuilder.Entity<CerereVanzator>().HasIndex(c => c.UserId).HasFilter("[Status] = 0").IsUnique();

@@ -25,7 +25,7 @@ public class AnunturiController : Controller
     }
 
     [HttpGet]
-    [Authorize]
+    [Authorize] // merge allowanonymous????
     public async Task<IActionResult> Index(int? categorieId)
     {
         if (TempData.ContainsKey("message"))
@@ -69,21 +69,31 @@ public class AnunturiController : Controller
     }
 
     [HttpGet]
-    [Authorize(Roles = $"{Roluri.Administrator},{Roluri.Vanzator}")]
+    [Authorize(Roles = $"{Roluri.Administrator},{Roluri.Vanzator}")] // TODO verifica daca ar merge cu [AllowAnonymous]
     public async Task<IActionResult> Show(int id)
     {
-        Anunt? anunt = await _db.Anunturi
-            .Include(c => c.Categorie)
-            .Include(c => c.Vanzator)
-            .FirstOrDefaultAsync(c => c.Id == id);
+        var anunt = await _db.Anunturi
+        .Include(a => a.Categorie)
+        .Include(a => a.Vanzator)
+        .Include(a => a.Recenzii)
+            .ThenInclude(r => r.Utilizator)
+        .FirstOrDefaultAsync(a => a.Id == id);
 
         if (anunt == null)
+            return NotFound();
+
+        var userId = _userManager.GetUserId(User);
+        var esteProprietar = userId == anunt.VanzatorId;
+        var esteAdministrator = User.IsInRole(Roluri.Administrator);
+
+        if (anunt.StareAprobare != StareAprobare.Aprobat
+            && !esteProprietar
+            && !esteAdministrator)
         {
             return NotFound();
         }
 
-        ViewBag.Message = TempData["message"];
-        ViewBag.Alert = TempData["alert"];
+        ViewBag.EsteProprietar = esteProprietar;
         return View(anunt);
     }
 
@@ -409,5 +419,38 @@ public class AnunturiController : Controller
         TempData["message"] = "Anuntul a fost sters";
         TempData["alert"] = "alert-success";
         return RedirectToAction(nameof(Index));
+    }
+    [HttpGet]
+    [AllowAnonymous]
+    public async Task<IActionResult> Profil(string id)
+    {
+        if(string.IsNullOrWhiteSpace(id))
+        {
+            return NotFound();
+        }
+        var vanzator = await _db.Users
+        .AsNoTracking()
+        .FirstOrDefaultAsync(u => u.Id == id);
+
+        if (vanzator == null)
+            return NotFound();
+        var anunturi = await _db.Anunturi
+            .AsNoTracking()
+            .Include(a => a.Categorie)
+            .Include(a => a.Recenzii)
+            .Where(a => a.VanzatorId == id && a.StareAprobare == StareAprobare.Aprobat)
+            .OrderByDescending(a => a.Id)
+            .ToListAsync();
+         var recenzii = anunturi.SelectMany(a => a.Recenzii).ToList();
+
+        var model = new VanzatorProfileViewModel
+        {
+            Vanzator = vanzator,
+            Anunturi = anunturi,
+            ScorMediu = recenzii.Any()
+                ? recenzii.Average(r => r.Scor)
+                : null
+        };
+        return View(model);
     }
 }

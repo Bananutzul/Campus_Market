@@ -32,4 +32,6 @@ public class Anunt
     
     public int CategorieId { get; set; }
     public Categorie? Categorie { get; set; }
+
+    public ICollection<Recenzie> Recenzii { get; set; } = new List<Recenzie>();
 }

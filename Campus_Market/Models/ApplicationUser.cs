@@ -12,4 +12,5 @@ public class ApplicationUser : IdentityUser
     
     //lista anunturi
     public ICollection<Anunt> Anunturi { get; set; } = new List<Anunt>();
+    public ICollection<Recenzie> Recenzii { get; set; } = new List<Recenzie>();
 }

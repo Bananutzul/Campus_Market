@@ -1,0 +1,35 @@
+@using Campus_Market.Models.Enums
+@model Campus_Market.Models.CerereVanzator
+
+@{
+    ViewData["Title"] = "Starea cererii";
+}
+
+<h2 class="text-center mt-4">Starea cererii de vânzător</h2>
+
+@if (Model is null)
+{
+    <div class="alert alert-info mt-4">
+        Nu ai trimis încă o cerere pentru rolul de vânzător.
+    </div>
+}
+else if (Model.Status == StareAprobare.InAsteptare)
+{
+    <div class="alert alert-warning mt-4">
+        Cererea ta este în așteptare.
+    </div>
+}
+else if (Model.Status == StareAprobare.Aprobat)
+{
+    <div class="alert alert-success mt-4">
+        Cererea ta a fost aprobată.
+    </div>
+}
+else
+{
+    <div class="alert alert-danger mt-4">
+        Cererea ta a fost respinsă.
+        <br/>
+        Motiv: @Model.MotivRespingere
+    </div>
+}

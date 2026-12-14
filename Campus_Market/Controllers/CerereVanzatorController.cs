@@ -77,9 +77,27 @@ public class CerereVanzatorController : Controller
         _db.Cereri.Add(new CerereVanzator { UserId = userId });
         await _db.SaveChangesAsync();
         TempData["message"] = "Cererea a fost trimisa";
-        return RedirectToAction("Index", "Home");
+        return RedirectToAction("Status");
     }
 
+    [HttpGet]
+    [Authorize(Roles = Roluri.Utilizator)]
+    public async Task<IActionResult> Status()
+    {
+        var userId = _userManager.GetUserId(User);
+
+        if (userId == null)
+            return Challenge();
+
+        var cerere = await _db.Cereri
+            .AsNoTracking()
+            .Where(c => c.UserId == userId)
+            .OrderByDescending(c => c.DataCerere)
+            .FirstOrDefaultAsync();
+
+        return View(cerere);
+    }
+    
     [HttpPost]
     [Authorize(Roles = Roluri.Administrator)]
     public async Task<IActionResult> Aproba(int id)

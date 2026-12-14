@@ -46,11 +46,22 @@
                     @if (esteAutentificat)
                     {
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Anunturi" asp-action="Index">Anunțuri</a>
+                            <a asp-controller="Anunturi"
+                            asp-action="Index"
+                            class="nav-link text-dark">
+                                Anunțuri
+                            </a>
                         </li>
-                        
+                    }
+
+                    @if (esteAdministrator)
+                    {
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="CerereVanzator" asp-action="Index">Cereri</a>
+                            <a asp-controller="CerereVanzator"
+                            asp-action="Index"
+                            class="nav-link text-dark">
+                                Cereri
+                            </a>
                         </li>
                     }
                     

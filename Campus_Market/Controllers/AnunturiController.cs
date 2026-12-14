@@ -52,10 +52,7 @@ public class AnunturiController : Controller
             .Include(c => c.Vanzator)
             .Include(c => c.Categorie);
 
-        if (!User.IsInRole(Roluri.Administrator) && !User.IsInRole(Roluri.Vanzator))
-        {
-            query = query.Where(a => a.StareAprobare == StareAprobare.Aprobat);
-        }
+        query = query.Where(a => a.StareAprobare == StareAprobare.Aprobat);
 
         if (categorieId.HasValue)
         {
@@ -174,6 +171,9 @@ public class AnunturiController : Controller
             caleImagine = $"/images/anunturi/{numeFisierUnic}";
         }
 
+        var esteAdministrator = User.IsInRole(Roluri.Administrator);
+        var dataRaspuns = esteAdministrator ? DateTime.UtcNow : (DateTime?)null;
+
         var anunt = new Anunt
         {
             Nume = model.Nume.Trim(),
@@ -184,13 +184,16 @@ public class AnunturiController : Controller
             CategorieId = model.CategorieId.Value,
             StareProdus = model.StareProdus,
             VanzatorId = userId,
-            StareAprobare = StareAprobare.InAsteptare
+            StareAprobare = esteAdministrator
+                ? StareAprobare.Aprobat
+                : StareAprobare.InAsteptare
         };
 
         var cerere = new CerereAnunt
         {
             Anunt = anunt,
-            DataCreare = DateTime.UtcNow
+            DataCreare = DateTime.UtcNow,
+            DataRaspuns = dataRaspuns
         };
         
         _db.Anunturi.Add(anunt);

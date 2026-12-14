@@ -36,6 +36,10 @@ else
                     </div>
             </div>
         </div>
+        <span class="badge text-bg-warning">În așteptare</span>
+        <small class="text-muted">
+            Trimisa la: @cerere.DataCerere.ToString("dd.MM.yyyy HH:mm")
+        </small>
     }
     
     <br/>
@@ -62,5 +66,20 @@ else
                 <h4 class="text-dark"> Status: @cerere.Status</h4>
             </div>
         </div>
+        @if (cerere.Status == StareAprobare.Aprobat)
+        {
+            <span class="badge text-bg-success">Aprobată</span>
+        }
+        else if (cerere.Status == StareAprobare.Respins)
+        {
+            <span class="badge text-bg-danger">Respinsă</span>
+
+            @if (!string.IsNullOrWhiteSpace(cerere.MotivRespingere))
+            {
+                <p class="text-muted mb-0">
+                    Motiv: @cerere.MotivRespingere
+                </p>
+            }
+        }
     }
 }

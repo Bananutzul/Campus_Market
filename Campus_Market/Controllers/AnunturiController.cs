@@ -26,7 +26,7 @@ public class AnunturiController : Controller
 
     [HttpGet]
     [Authorize] // merge allowanonymous????
-    public async Task<IActionResult> Index(int? categorieId)
+    public async Task<IActionResult> Index(int? categorieId,bool doarPropriileAnunturi = false)
     {
         if (TempData.ContainsKey("message"))
         {
@@ -52,7 +52,19 @@ public class AnunturiController : Controller
             .Include(c => c.Vanzator)
             .Include(c => c.Categorie);
 
-        query = query.Where(a => a.StareAprobare == StareAprobare.Aprobat);
+        if (doarPropriileAnunturi)
+        {
+            var userId = _userManager.GetUserId(User);
+
+            if (userId == null)
+                return Challenge();
+
+            query = query.Where(a => a.VanzatorId == userId);
+        }
+        else
+        {
+            query = query.Where(a => a.StareAprobare == StareAprobare.Aprobat);
+        }
 
         if (categorieId.HasValue)
         {
@@ -65,6 +77,7 @@ public class AnunturiController : Controller
             .ToListAsync();
 
         ViewBag.Anunturi = anunturi;
+        ViewBag.DoarPropriileAnunturi = doarPropriileAnunturi;
         return View();
     }
 

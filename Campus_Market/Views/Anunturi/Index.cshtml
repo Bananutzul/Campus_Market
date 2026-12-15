@@ -7,26 +7,53 @@
     var esteAdministrator = User.IsInRole(Roluri.Administrator);
     var esteVanzator = User.IsInRole(Roluri.Vanzator);
     var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+    var doarPropriileAnunturi = ViewBag.DoarPropriileAnunturi == true;
 }
 
 @if (ViewBag.CategorieSelectata is Campus_Market.Models.Categorie categorieSelectata)
 {
     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mt-5">
         <h2 class="text-dark mb-0">@categorieSelectata.Nume</h2>
-        <a class="btn btn-outline-secondary" asp-controller="Anunturi" asp-action="Index">Toate anunțurile</a>
+        <a class="btn btn-outline-secondary"
+           asp-controller="Anunturi"
+           asp-action="Index">
+            Toate anunțurile
+        </a>
     </div>
 }
 else
 {
-    <h2 class="text-dark text-center mt-5">Anunțuri</h2>
+    <h2 class="text-dark text-center mt-5">
+        @(doarPropriileAnunturi ? "Anunțurile mele" : "Anunțuri")
+    </h2>
 }
 
 <br/>
 
 @if (esteAdministrator || esteVanzator)
 {
-    <div class="d-flex justify-content-center align-items-center mt-5">
-        <a class="btn btn-success" asp-controller="Anunturi" asp-action="New">Adaugă un anunț</a>
+    <div class="d-flex justify-content-center align-items-center gap-2 mt-5">
+        <a class="btn btn-success"
+           asp-controller="Anunturi"
+           asp-action="New">
+            Adaugă un anunț
+        </a>
+
+        <a class="btn btn-outline-success"
+           asp-controller="Anunturi"
+           asp-action="Index"
+           asp-route-doarPropriileAnunturi="true">
+            Anunțurile mele
+        </a>
+
+        @if (doarPropriileAnunturi)
+        {
+            <a class="btn btn-outline-secondary"
+               asp-controller="Anunturi"
+               asp-action="Index">
+                Toate anunțurile
+            </a>
+        }
     </div>
 }
 
@@ -36,7 +63,11 @@ else
 @if (anunturi.Count == 0)
 {
     <div class="alert alert-info mt-4">
-        Nu există anunțuri@(ViewBag.CategorieSelectata is Campus_Market.Models.Categorie categorieFaraAnunturi ? $" în categoria „{categorieFaraAnunturi.Nume}”" : "").
+        Nu există anunțuri
+        @(doarPropriileAnunturi ? " proprii" : "")
+        @(ViewBag.CategorieSelectata is Campus_Market.Models.Categorie categorieFaraAnunturi
+            ? $" în categoria „{categorieFaraAnunturi.Nume}”"
+            : "")
     </div>
 }
 

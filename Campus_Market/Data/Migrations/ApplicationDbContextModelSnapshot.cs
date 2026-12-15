@@ -278,21 +278,16 @@ namespace Campus_Market.Data.Migrations
                     b.Property<DateTime>("DataCreare")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("RecenzieId")
+                    b.Property<int>("Scor")
                         .HasColumnType("int");
 
                     b.Property<string>("UtilizatorId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
-                    b.Property<int>("scor")
-                        .HasColumnType("int");
-
                     b.HasKey("Id");
 
                     b.HasIndex("AnuntId");
-
-                    b.HasIndex("RecenzieId");
 
                     b.HasIndex("UtilizatorId");
 
@@ -485,10 +480,6 @@ namespace Campus_Market.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Campus_Market.Models.Recenzie", null)
-                        .WithMany("Recenzii")
-                        .HasForeignKey("RecenzieId");
-
                     b.HasOne("Campus_Market.Models.ApplicationUser", "Utilizator")
                         .WithMany("Recenzii")
                         .HasForeignKey("UtilizatorId")
@@ -566,11 +557,6 @@ namespace Campus_Market.Data.Migrations
             modelBuilder.Entity("Campus_Market.Models.Categorie", b =>
                 {
                     b.Navigation("Anunturi");
-                });
-
-            modelBuilder.Entity("Campus_Market.Models.Recenzie", b =>
-                {
-                    b.Navigation("Recenzii");
                 });
 #pragma warning restore 612, 618
         }

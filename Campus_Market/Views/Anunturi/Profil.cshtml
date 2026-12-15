@@ -1,0 +1,37 @@
+@model Campus_Market.Models.VanzatorProfileViewModel
+
+@{
+    ViewData["Title"] = "Profil vânzător";
+}
+
+<h2>@Model.Vanzator.Prenume @Model.Vanzator.Nume</h2>
+
+@if (Model.ScorMediu.HasValue)
+{
+    <p>
+        <strong>Scor mediu:</strong>
+        @Model.ScorMediu.Value.ToString("0.0") / 5
+    </p>
+}
+
+<h3 class="mt-4">Anunțuri aprobate</h3>
+
+@if (!Model.Anunturi.Any())
+{
+    <div class="alert alert-info">
+        Acest vânzător nu are anunțuri aprobate.
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var anunt in Model.Anunturi)
+        {
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card h-100">
+                    <partial name="_AnuntCardPartial" model="anunt" />
+                </div>
+            </div>
+        }
+    </div>
+}

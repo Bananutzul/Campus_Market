@@ -1,0 +1,30 @@
+@model bool
+
+@if (User.IsInRole(Roluri.Utilizator)
+     && !User.IsInRole(Roluri.Vanzator))
+{
+    if (Model)
+    {
+        <button type="button"
+                class="nav-link btn btn-link text-dark"
+                disabled>
+            Cerere în așteptare
+        </button>
+
+        <a asp-controller="CerereVanzator"
+           asp-action="Status"
+           class="nav-link text-dark">
+            Vezi starea cererii
+        </a>
+    }
+    else
+    {
+        <form asp-controller="CerereVanzator"
+              asp-action="Trimite">
+            <button type="submit"
+                    class="nav-link btn btn-link text-dark">
+                Devino vânzător
+            </button>
+        </form>
+    }
+}

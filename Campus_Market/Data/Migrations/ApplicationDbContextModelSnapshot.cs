@@ -259,6 +259,46 @@ namespace Campus_Market.Data.Migrations
                     b.ToTable("Cereri");
                 });
 
+            modelBuilder.Entity("Campus_Market.Models.Recenzie", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AnuntId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Comentariu")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime>("DataCreare")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("RecenzieId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UtilizatorId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("scor")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AnuntId");
+
+                    b.HasIndex("RecenzieId");
+
+                    b.HasIndex("UtilizatorId");
+
+                    b.ToTable("Recenzii");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")
@@ -437,6 +477,29 @@ namespace Campus_Market.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Campus_Market.Models.Recenzie", b =>
+                {
+                    b.HasOne("Campus_Market.Models.Anunt", "Anunt")
+                        .WithMany("Recenzii")
+                        .HasForeignKey("AnuntId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Campus_Market.Models.Recenzie", null)
+                        .WithMany("Recenzii")
+                        .HasForeignKey("RecenzieId");
+
+                    b.HasOne("Campus_Market.Models.ApplicationUser", "Utilizator")
+                        .WithMany("Recenzii")
+                        .HasForeignKey("UtilizatorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Anunt");
+
+                    b.Navigation("Utilizator");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -488,14 +551,26 @@ namespace Campus_Market.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Campus_Market.Models.Anunt", b =>
+                {
+                    b.Navigation("Recenzii");
+                });
+
             modelBuilder.Entity("Campus_Market.Models.ApplicationUser", b =>
                 {
                     b.Navigation("Anunturi");
+
+                    b.Navigation("Recenzii");
                 });
 
             modelBuilder.Entity("Campus_Market.Models.Categorie", b =>
                 {
                     b.Navigation("Anunturi");
+                });
+
+            modelBuilder.Entity("Campus_Market.Models.Recenzie", b =>
+                {
+                    b.Navigation("Recenzii");
                 });
 #pragma warning restore 612, 618
         }

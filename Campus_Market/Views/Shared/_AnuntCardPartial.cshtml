@@ -1,14 +1,63 @@
 @model Campus_Market.Models.Anunt
 
+@{
+    var esteAutentificat = User.Identity?.IsAuthenticated == true;
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+
 <div class="card-body">
     @if (!string.IsNullOrWhiteSpace(Model.Imagine))
     {
-        <img src="@Model.Imagine" alt="@Model.Nume" class="anunt-card-image" />
+        <img src="@Model.Imagine"
+             alt="@Model.Nume"
+             class="anunt-card-image" />
     }
 
     <h5 class="card-title mt-2">@Model.Nume</h5>
-    <p class="mb-1">@Model.Pret.ToString("0.00") lei</p>
-    <p class="text-muted mb-0">
-        Stare: @Html.DisplayFor(m => m.StareProdus)
+    <p>@Model.Pret.ToString("0.00") lei</p>
+    <p>Stare: @Html.DisplayFor(m => m.StareProdus)</p>
+    <p>Categorie: @Model.Categorie?.Nume</p>
+
+    <p>
+        Vânzător:
+        <a asp-controller="Anunturi"
+           asp-action="Profil"
+           asp-route-id="@Model.VanzatorId">
+            @Model.Vanzator?.UserName
+        </a>
     </p>
+
+    <a asp-controller="Anunturi"
+       asp-action="Show"
+       asp-route-id="@Model.Id"
+       class="btn btn-success">
+        Detalii
+    </a>
+
+    @if (!esteAutentificat)
+    {
+        <a asp-area="Identity"
+           asp-page="/Account/Login"
+           asp-route-returnUrl="@returnUrl"
+           class="btn btn-outline-primary">
+            Adaugă în coș
+        </a>
+
+        <a asp-area="Identity"
+           asp-page="/Account/Login"
+           asp-route-returnUrl="@returnUrl"
+           class="btn btn-outline-danger">
+            Adaugă la favorite
+        </a>
+    }
+    else
+    {
+        <button type="button" class="btn btn-outline-primary" disabled>
+            Adaugă în coș
+        </button>
+
+        <button type="button" class="btn btn-outline-danger" disabled>
+            Adaugă la favorite
+        </button>
+    }
 </div>

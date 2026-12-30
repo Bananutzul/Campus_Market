@@ -1,0 +1,61 @@
+﻿@model IEnumerable<Campus_Market.Models.CartItem>
+
+@{
+    ViewData["Title"] = "Cos de rezervari";
+    var total = ViewBag.Total != null ? (decimal)ViewBag.Total : 0m;
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">Cos de rezervari</h2>
+        
+        @if (Model.Any())
+        {
+            <form asp-controller="CartItem" asp-action="Clear" method="post" onsubmit="return confirm('Vrei sa golesti tot cosul?');">
+                <button type="submit" class="btn btn-outline-danger">Goleste cosul</button>
+            </form>
+        }
+    </div>
+    
+    @if (!Model.Any())
+    {
+        <h5 class="mb-3 text-muted">Cosul tau de rezervari este gol</h5>
+        <a asp-controller="Anunturi" asp-action="Index" class="btn btn-outline-success">
+            Vezi anunturile
+        </a>
+    }
+    else
+    {
+        <div class="d-flex align-items-center justify-content-center">
+            <h3 class="text-center">Total : @total</h3>
+        </div>
+        
+        <br/>
+        
+        <br/>
+        
+        foreach (var item in Model)
+        {
+            var subtotal = item.Anunt.Pret * item.Cantitate;
+            
+            <div class="card mb-2">
+                <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                    <h3 class="card-title alert-success py-3 px-3 rounded-2 align-content-center"><i class="bi bi-tag"></i> @item.Anunt.Nume</h3>
+        
+                    <br/>
+        
+                    <h5 class="card-body alert-success "> Pret : @item.Anunt.Pret</h5>
+                    
+                    <h5 class="card-body alert-success"> Cantitate : @item.Cantitate</h5>
+                    
+                    <h5 class="card-body alert-success"> Subtotal : @subtotal</h5>
+                </div>
+                
+                <form method="post" asp-controller="CartItem" asp-action="Delete" asp-route-id="@item.AnuntId"
+                      onsubmit="return confirm('Doresti sa elimini acest item din cart?')">
+                    <button type="submit" class="btn btn-danger">Sterge</button>
+                </form>
+            </div>
+        }
+    }
+</div>

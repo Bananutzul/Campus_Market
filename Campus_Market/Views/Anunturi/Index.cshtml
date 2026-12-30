@@ -1,5 +1,6 @@
 ﻿@using Campus_Market.Models
-@model Campus_Market.Models.Anunt;
+@using Campus_Market.Models.Enums
+@using Microsoft.AspNetCore.Mvc.Rendering
 
 @{
     ViewData["Title"] = "Anunturi";
@@ -8,6 +9,17 @@
     var esteVanzator = User.IsInRole(Roluri.Vanzator);
     var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
     var doarPropriileAnunturi = ViewBag.DoarPropriileAnunturi == true;
+
+    var categorieId = (int?)ViewBag.CategorieId;
+    var cautare = (string?)ViewBag.Cautare;
+    var stareProdus = (StareProdus?)ViewBag.StareProdus;
+    var sortare = (SortareAnunturi?)ViewBag.Sortare;
+    var pagina = (int)ViewBag.Pagina;
+    var totalPagini = (int)ViewBag.TotalPagini;
+
+    var categorii = (SelectList)ViewBag.Categorii;
+    var stari = new SelectList(Html.GetEnumSelectList<StareProdus>(), "Value", "Text", (int?)stareProdus);
+    var sortari = new SelectList(Html.GetEnumSelectList<SortareAnunturi>(), "Value", "Text", (int?)sortare);
 }
 
 @if (ViewBag.CategorieSelectata is Campus_Market.Models.Categorie categorieSelectata)
@@ -57,18 +69,46 @@ else
     </div>
 }
 
-<br/>
-<br/>
+<form method="get" asp-controller="Anunturi" asp-action="Index" class="row g-2 align-items-end my-4">
+    @if (doarPropriileAnunturi)
+    {
+        <input type="hidden" name="doarPropriileAnunturi" value="true" />
+    }
+
+    <div class="col-12 col-lg-4">
+        <label for="cautare" class="form-label">Caută după titlu</label>
+        <input id="cautare" name="cautare" value="@cautare" type="search" class="form-control" placeholder="ex: calcul" />
+    </div>
+
+    <div class="col-6 col-lg-2">
+        <label for="categorieId" class="form-label">Categorie</label>
+        <select id="categorieId" name="categorieId" asp-items="categorii" class="form-select">
+            <option value="">Toate</option>
+        </select>
+    </div>
+
+    <div class="col-6 col-lg-2">
+        <label for="stareProdus" class="form-label">Stare</label>
+        <select id="stareProdus" name="stareProdus" asp-items="stari" class="form-select">
+            <option value="">Toate</option>
+        </select>
+    </div>
+
+    <div class="col-12 col-lg-2">
+        <label for="sortare" class="form-label">Sortare</label>
+        <select id="sortare" name="sortare" asp-items="sortari" class="form-select">
+            <option value="">Implicită</option>
+        </select>
+    </div>
+
+    <div class="col-12 col-lg-2">
+        <button type="submit" class="btn btn-success w-100">Aplică</button>
+    </div>
+</form>
 
 @if (anunturi.Count == 0)
 {
-    <div class="alert alert-info mt-4">
-        Nu există anunțuri
-        @(doarPropriileAnunturi ? " proprii" : "")
-        @(ViewBag.CategorieSelectata is Campus_Market.Models.Categorie categorieFaraAnunturi
-            ? $" în categoria „{categorieFaraAnunturi.Nume}”"
-            : "")
-    </div>
+    <div class="alert alert-info mt-4">Nu s-au găsit anunțuri</div>
 }
 
 @foreach (var anunt in anunturi)
@@ -99,4 +139,25 @@ else
             </div>
         }
     </div>
+}
+@if (totalPagini > 1)
+{
+    <nav aria-label="Paginare anunțuri" class="mt-4">
+        <ul class="pagination justify-content-center flex-wrap">
+            @for (var p = 1; p <= totalPagini; p++)
+            {
+                <li class="page-item @(p == pagina ? "active" : "")">
+                    <a class="page-link"
+                       asp-controller="Anunturi"
+                       asp-action="Index"
+                       asp-route-cautare="@cautare"
+                       asp-route-categorieId="@categorieId"
+                       asp-route-stareProdus="@stareProdus"
+                       asp-route-sortare="@sortare"
+                       asp-route-doarPropriileAnunturi="@(doarPropriileAnunturi ? "true" : null)"
+                       asp-route-pagina="@p">@p</a>
+                </li>
+            }
+        </ul>
+    </nav>
 }

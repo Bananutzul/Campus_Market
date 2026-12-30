@@ -4,9 +4,9 @@
     var esteAdministrator = User.IsInRole(Roluri.Administrator);
     var esteVanzator = User.IsInRole(Roluri.Vanzator);
     var esteUtilizator = User.IsInRole(Roluri.Utilizator);
-    var rolAfisat = esteAdministrator ? "Administrator" :
+    /*var rolAfisat = esteAdministrator ? "Administrator" :
         esteVanzator ? "Vânzător" :
-        esteUtilizator ? "Utilizator" : null;
+        esteUtilizator ? "Utilizator" : null;*/
     var toastMessage = TempData["message"] as string;
     var alertClass = TempData["alert"] as string;
     var toastHeaderClass = alertClass?.Contains("danger") == true ? "bg-danger text-white"

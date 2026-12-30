@@ -14,6 +14,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<CerereVanzator> Cereri => Set<CerereVanzator>();
     public DbSet<CerereAnunt> CereriAnunturi => Set<CerereAnunt>();
     public DbSet<Recenzie> Recenzii => Set<Recenzie>();
+    public DbSet<CartItem> Rezervari => Set<CartItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -47,6 +48,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             .WithMany(u => u.Recenzii)
             .HasForeignKey(r => r.UtilizatorId)
             .OnDelete(DeleteBehavior.Cascade);
+        
         modelBuilder.Entity<CerereVanzator>().HasOne(c => c.User).WithMany().HasForeignKey(a => a.UserId);
         
         modelBuilder.Entity<CerereVanzator>().HasIndex(c => c.UserId).HasFilter("[Status] = 0").IsUnique();
@@ -54,5 +56,13 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         modelBuilder.Entity<CerereAnunt>().HasOne(c => c.Anunt).WithMany().HasForeignKey(a => a.AnuntId);
         
         modelBuilder.Entity<CerereAnunt>().HasIndex(c => c.AnuntId).HasFilter("[DataRaspuns] IS NULL").IsUnique();
+        
+        modelBuilder.Entity<CartItem>().HasOne(c => c.User).WithMany().HasForeignKey(a => a.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+        
+        modelBuilder.Entity<CartItem>().HasOne(c => c.Anunt).WithMany().HasForeignKey(a => a.AnuntId)
+            .OnDelete(DeleteBehavior.Restrict);
+        
+        modelBuilder.Entity<CartItem>().HasIndex(c => new {c.UserId, c.AnuntId}).IsUnique();
     }
 }

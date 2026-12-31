@@ -62,10 +62,11 @@
     }
     else
     {
-        <button type="button" class="btn btn-outline-primary" disabled>
-            Adaugă în coș
-        </button>
-
+        <form method="post" asp-controller="CartItem" asp-action="Add" asp-route-anuntId="@Model.Id" asp-route-cantitate="1">
+            <button type="submit" class="btn btn-outline-success">
+                Adaugă în coș
+            </button>
+        </form>
         <button type="button" class="btn btn-outline-danger" disabled>
             Adaugă la favorite
         </button>

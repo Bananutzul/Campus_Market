@@ -1,4 +1,6 @@
-﻿@model IEnumerable<Campus_Market.Models.CartItem>
+﻿@using Microsoft.AspNetCore.Razor.Language
+@using Microsoft.Build.Framework
+@model IEnumerable<Campus_Market.Models.CartItem>
 
 @{
     ViewData["Title"] = "Cos de rezervari";
@@ -46,7 +48,21 @@
         
                     <h5 class="card-body alert-success "> Pret : @item.Anunt.Pret</h5>
                     
-                    <h5 class="card-body alert-success"> Cantitate : @item.Cantitate</h5>
+                    <form method="post" asp-controller="CartItem" asp-action="UpdateCantitate" class="d-flex align-items-center gap-2">
+                        <input type="hidden" name="id" value="@item.AnuntId"/>
+                        
+                        <label for="cantitate-@item.AnuntId" class="fw-semibold">
+                            Cantitate:
+                        </label>
+                        
+                        <input name="cantitate" type="number"
+                               value="@item.Cantitate" min="1" max="@item.Anunt.Stoc"
+                               class="form-control text-center"/>
+                        
+                        <button type="submit" class="btn btn-outline-success">
+                            Actualizeaza
+                        </button>
+                    </form>
                     
                     <h5 class="card-body alert-success"> Subtotal : @subtotal</h5>
                 </div>

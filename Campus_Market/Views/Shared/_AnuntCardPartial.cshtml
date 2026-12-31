@@ -15,6 +15,16 @@
 
     <h5 class="card-title mt-2">@Model.Nume</h5>
     <p>@Model.Pret.ToString("0.00") lei</p>
+    <p>
+        @if (Model.Recenzii.Count > 0)
+        {
+            <span>⭐ @Model.Recenzii.Average(r => r.Scor).ToString("0.0") (@Model.Recenzii.Count)</span>
+        }
+        else
+        {
+            <span class="text-muted">Fără recenzii</span>
+        }
+    </p>
     <p>Stare: @Html.DisplayFor(m => m.StareProdus)</p>
     <p>Categorie: @Model.Categorie?.Nume</p>
 

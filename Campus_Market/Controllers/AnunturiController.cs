@@ -12,6 +12,7 @@ namespace Campus_Market.Controllers;
 public class AnunturiController : Controller
 {
 
+    private const int AnunturiPerPagina = 10;
     private readonly ApplicationDbContext _db;
     private readonly UserManager<ApplicationUser> _userManager;
     public IWebHostEnvironment _env;
@@ -26,7 +27,13 @@ public class AnunturiController : Controller
 
     [HttpGet]
     [Authorize] // merge allowanonymous????
-    public async Task<IActionResult> Index(int? categorieId,bool doarPropriileAnunturi = false)
+    public async Task<IActionResult> Index(
+        int? categorieId,
+        string? cautare,
+        StareProdus? stareProdus,
+        SortareAnunturi? sortare,
+        int pagina = 1,
+        bool doarPropriileAnunturi = false)
     {
         if (TempData.ContainsKey("message"))
         {
@@ -50,7 +57,8 @@ public class AnunturiController : Controller
 
        IQueryable<Anunt> query = _db.Anunturi
             .Include(c => c.Vanzator)
-            .Include(c => c.Categorie);
+            .Include(c => c.Categorie)
+            .Include(c => c.Recenzii);
 
         if (doarPropriileAnunturi)
         {
@@ -71,14 +79,69 @@ public class AnunturiController : Controller
             query = query.Where(a => a.CategorieId == categorieId.Value);
         }
 
-        var anunturi = await query
-            .OrderBy(c => c.Categorie.Nume)
-            .ThenBy(c => c.Nume)
+        cautare = cautare?.Trim();
+
+        if (!string.IsNullOrEmpty(cautare))
+        {
+            query = query.Where(a => a.Nume.Contains(cautare));
+        }
+
+        if (stareProdus.HasValue)
+        {
+            query = query.Where(a => a.StareProdus == stareProdus.Value);
+        }
+
+        var totalAnunturi = await query.CountAsync();
+        var totalPagini = Math.Max(1, (int)Math.Ceiling(totalAnunturi / (double)AnunturiPerPagina));
+        pagina = Math.Clamp(pagina, 1, totalPagini);
+
+        var anunturi = await Sorteaza(query, sortare)
+            .Skip((pagina - 1) * AnunturiPerPagina)
+            .Take(AnunturiPerPagina)
+            .ToListAsync();
+
+        var categorii = await _db.Categorii
+            .AsNoTracking()
+            .OrderBy(c => c.Nume)
             .ToListAsync();
 
         ViewBag.Anunturi = anunturi;
+        ViewBag.Categorii = new SelectList(categorii, "Id", "Nume", categorieId);
+        ViewBag.CategorieId = categorieId;
+        ViewBag.Cautare = cautare;
+        ViewBag.StareProdus = stareProdus;
+        ViewBag.Sortare = sortare;
         ViewBag.DoarPropriileAnunturi = doarPropriileAnunturi;
+        ViewBag.Pagina = pagina;
+        ViewBag.TotalPagini = totalPagini;
         return View();
+    }
+
+    // ThenBy(Id) la final: fara o ordine unica, Skip/Take poate repeta sau sari anunturi
+    private static IQueryable<Anunt> Sorteaza(IQueryable<Anunt> query, SortareAnunturi? sortare)
+    {
+        return sortare switch
+        {
+            SortareAnunturi.PretCrescator => query
+                .OrderBy(a => a.Pret)
+                .ThenBy(a => a.Id),
+            SortareAnunturi.PretDescrescator => query
+                .OrderByDescending(a => a.Pret)
+                .ThenBy(a => a.Id),
+            // anunturile fara recenzii raman la final in ambele sensuri
+            SortareAnunturi.SteleCrescator => query
+                .OrderBy(a => a.Recenzii.Any() ? 0 : 1)
+                .ThenBy(a => a.Recenzii.Average(r => (double?)r.Scor))
+                .ThenBy(a => a.Id),
+            SortareAnunturi.SteleDescrescator => query
+                .OrderBy(a => a.Recenzii.Any() ? 0 : 1)
+                .ThenByDescending(a => a.Recenzii.Average(r => (double?)r.Scor))
+                .ThenBy(a => a.Id),
+            _ => query
+                .OrderBy(a => a.Categorie!.Nume)
+                .ThenBy(a => a.Nume)
+                .ThenBy(a => a.Id)
+        };
     }
 
     [HttpGet]

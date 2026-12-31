@@ -23,6 +23,7 @@ public class HomeController : Controller
             .AsNoTracking()
             .Include(a => a.Vanzator)
             .Include(a => a.Categorie)
+            .Include(a => a.Recenzii)
             .Where(a => a.StareAprobare == StareAprobare.Aprobat)
             .OrderByDescending(a => a.Id)
             .Take(4)

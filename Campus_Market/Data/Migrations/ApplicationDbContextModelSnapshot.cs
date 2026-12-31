@@ -150,6 +150,34 @@ namespace Campus_Market.Data.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("Campus_Market.Models.CartItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AnuntId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Cantitate")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AnuntId");
+
+                    b.HasIndex("UserId", "AnuntId")
+                        .IsUnique();
+
+                    b.ToTable("Rezervari");
+                });
+
             modelBuilder.Entity("Campus_Market.Models.Categorie", b =>
                 {
                     b.Property<int>("Id")
@@ -448,6 +476,25 @@ namespace Campus_Market.Data.Migrations
                     b.Navigation("Categorie");
 
                     b.Navigation("Vanzator");
+                });
+
+            modelBuilder.Entity("Campus_Market.Models.CartItem", b =>
+                {
+                    b.HasOne("Campus_Market.Models.Anunt", "Anunt")
+                        .WithMany()
+                        .HasForeignKey("AnuntId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Campus_Market.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Anunt");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Campus_Market.Models.CerereAnunt", b =>

@@ -1,0 +1,44 @@
+﻿@model IEnumerable<Campus_Market.Models.Comanda>;
+
+@if (ViewBag.Error != null)
+{
+    <h2 class="alert alert-danger mt-2"> @ViewBag.Error </h2>
+    <br/>
+}
+
+@if (ViewBag.Message != null)
+{
+    <h2 class="alert alert-success mt-2"> @ViewBag.Message</h2>
+    
+    <br/>
+}
+
+<div class="d-flex gap-2 justify-content-center align-items-center">
+    
+    @if (!Model.Any())
+    {
+        <h2 class="text-center fw-semibold">Nu aveti nicio comanda plasata</h2>
+    }
+    else
+    {
+        foreach (var comanda in Model)
+        {
+            <div class="d-flex flex-column justify-content-center align-items-center">
+                <div class="card mb-2">
+                    <div class="card-body d-flex justify-content-center align-items-center gap-4">
+                        <h4 class="card-title">@comanda.Total Lei</h4>
+                    
+                        <h4 class="card-title mb-0">@comanda.Status</h4>
+
+                        <h4 class="card-title mb-0"><i class="bi bi-calendar"></i> @comanda.Data</h4>
+                    </div>
+                </div>
+                
+                <a class="btn btn-outline-success" asp-controller="Comanda" asp-action="Show" asp-route-id="@comanda.Id">
+                    Detalii
+                </a>
+            </div>
+        }
+    }
+    
+</div>

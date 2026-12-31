@@ -15,6 +15,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<CerereAnunt> CereriAnunturi => Set<CerereAnunt>();
     public DbSet<Recenzie> Recenzii => Set<Recenzie>();
     public DbSet<CartItem> Rezervari => Set<CartItem>();
+    public DbSet<Comanda> Comenzi => Set<Comanda>();
+    public DbSet<ComandaItem> ComandaItems => Set<ComandaItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -64,5 +66,17 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             .OnDelete(DeleteBehavior.Restrict);
         
         modelBuilder.Entity<CartItem>().HasIndex(c => new {c.UserId, c.AnuntId}).IsUnique();
+
+        modelBuilder.Entity<Comanda>().HasOne(c => c.User).WithMany().HasForeignKey(a => a.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
+        
+        modelBuilder.Entity<Comanda>().Property(c => c.Total).HasPrecision(16, 2);
+        
+        modelBuilder.Entity<ComandaItem>().HasOne(c => c.Comanda).WithMany(c => c.Items)
+            .HasForeignKey(c => c.ComandaId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<ComandaItem>().HasOne(c => c.Anunt).WithMany().HasForeignKey(a => a.AnuntId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

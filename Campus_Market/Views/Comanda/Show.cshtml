@@ -1,0 +1,22 @@
+﻿@model Campus_Market.Models.Comanda;
+
+<div class="d-flex flex-column gap-3 justify-content-between align-items-center">
+    <a class="btn btn-success mt-4" asp-controller="Comanda" asp-action="Index">
+        Comenzi
+    </a>
+    
+    <br/>
+    
+    <h2 class="card-title mt-2">Total : @Model.Total Lei</h2>
+
+    @foreach (var item in Model.Items)
+    {
+        <div class="card d-flex justify-content-center align-items-center gap-2 mb-3" style="width:75%;">
+            <h2 class="card-title">@item.Anunt.Nume</h2>
+            <br/>
+            <h3 class="fw-semibold">Pret : @item.PretUnitar</h3>
+            <br/>
+            <h3 class="fw-semibold">Cantitate : @item.Cantitate</h3>
+        </div>
+    }
+</div>

@@ -36,6 +36,24 @@ public class ComandaController : Controller
         return View(comenzi);
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Show(int id)
+    {
+        var userId = _userManager.GetUserId(User);
+        if (userId == null)
+            return Challenge();
+        
+        var comanda = await _context.Comenzi.
+            Include(c => c.Items)
+                .ThenInclude(c => c.Anunt).
+            FirstOrDefaultAsync(c => c.UserId == userId && c.Id == id);
+
+        if (comanda is null)
+            return NotFound();
+
+        return View(comanda);
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Plaseaza()
@@ -80,7 +98,7 @@ public class ComandaController : Controller
 
                 item.Anunt.Stoc -= item.Cantitate;
 
-                total = item.Anunt.Pret * item.Cantitate;
+                total += item.Anunt.Pret * item.Cantitate;
 
                 comandaItems.Add(new ComandaItem
                 {
@@ -105,7 +123,7 @@ public class ComandaController : Controller
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
 
-            TempData["message"] = "Comanda a fost plasata";
+            TempData["Message"] = "Comanda a fost plasata";
             return RedirectToAction("Index", "CartItem");
         }
         catch

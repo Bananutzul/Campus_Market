@@ -287,6 +287,64 @@ namespace Campus_Market.Data.Migrations
                     b.ToTable("Cereri");
                 });
 
+            modelBuilder.Entity("Campus_Market.Models.Comanda", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Data")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Total")
+                        .HasPrecision(16, 2)
+                        .HasColumnType("decimal(16,2)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Comenzi");
+                });
+
+            modelBuilder.Entity("Campus_Market.Models.ComandaItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AnuntId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Cantitate")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ComandaId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("PretUnitar")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AnuntId");
+
+                    b.HasIndex("ComandaId");
+
+                    b.ToTable("ComandaItems");
+                });
+
             modelBuilder.Entity("Campus_Market.Models.Recenzie", b =>
                 {
                     b.Property<int>("Id")
@@ -519,6 +577,36 @@ namespace Campus_Market.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Campus_Market.Models.Comanda", b =>
+                {
+                    b.HasOne("Campus_Market.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Campus_Market.Models.ComandaItem", b =>
+                {
+                    b.HasOne("Campus_Market.Models.Anunt", "Anunt")
+                        .WithMany()
+                        .HasForeignKey("AnuntId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Campus_Market.Models.Comanda", "Comanda")
+                        .WithMany("Items")
+                        .HasForeignKey("ComandaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Anunt");
+
+                    b.Navigation("Comanda");
+                });
+
             modelBuilder.Entity("Campus_Market.Models.Recenzie", b =>
                 {
                     b.HasOne("Campus_Market.Models.Anunt", "Anunt")
@@ -604,6 +692,11 @@ namespace Campus_Market.Data.Migrations
             modelBuilder.Entity("Campus_Market.Models.Categorie", b =>
                 {
                     b.Navigation("Anunturi");
+                });
+
+            modelBuilder.Entity("Campus_Market.Models.Comanda", b =>
+                {
+                    b.Navigation("Items");
                 });
 #pragma warning restore 612, 618
         }

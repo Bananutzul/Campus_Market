@@ -6,6 +6,9 @@ using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
 
+Console.WriteLine($"ENV: {builder.Environment.EnvironmentName}");
+Console.WriteLine($"KEY LOADED: {!string.IsNullOrWhiteSpace(builder.Configuration["Gemini:ApiKey"])}");
+
 // Add services to the container.
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -21,6 +24,8 @@ builder.Services.AddControllersWithViews(options =>
 
 builder.Services.Configure<SecurityStampValidatorOptions>(options =>
     options.ValidationInterval = TimeSpan.Zero);
+
+builder.Services.AddHttpClient();
 
 var app = builder.Build();
 

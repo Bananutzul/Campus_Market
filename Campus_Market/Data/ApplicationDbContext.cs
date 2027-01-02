@@ -17,6 +17,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<CartItem> Rezervari => Set<CartItem>();
     public DbSet<Comanda> Comenzi => Set<Comanda>();
     public DbSet<ComandaItem> ComandaItems => Set<ComandaItem>();
+    public DbSet<FaqAnunt> Intrebari => Set<FaqAnunt>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -78,5 +79,9 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
         modelBuilder.Entity<ComandaItem>().HasOne(c => c.Anunt).WithMany().HasForeignKey(a => a.AnuntId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<FaqAnunt>().HasOne(c => c.Anunt)
+            .WithMany().HasForeignKey(a => a.AnuntId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

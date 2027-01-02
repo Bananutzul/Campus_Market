@@ -345,6 +345,34 @@ namespace Campus_Market.Data.Migrations
                     b.ToTable("ComandaItems");
                 });
 
+            modelBuilder.Entity("Campus_Market.Models.FaqAnunt", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AnuntId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Intrebare")
+                        .IsRequired()
+                        .HasMaxLength(1500)
+                        .HasColumnType("nvarchar(1500)");
+
+                    b.Property<string>("Raspuns")
+                        .IsRequired()
+                        .HasMaxLength(1500)
+                        .HasColumnType("nvarchar(1500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AnuntId");
+
+                    b.ToTable("Intrebari");
+                });
+
             modelBuilder.Entity("Campus_Market.Models.Recenzie", b =>
                 {
                     b.Property<int>("Id")
@@ -605,6 +633,17 @@ namespace Campus_Market.Data.Migrations
                     b.Navigation("Anunt");
 
                     b.Navigation("Comanda");
+                });
+
+            modelBuilder.Entity("Campus_Market.Models.FaqAnunt", b =>
+                {
+                    b.HasOne("Campus_Market.Models.Anunt", "Anunt")
+                        .WithMany()
+                        .HasForeignKey("AnuntId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Anunt");
                 });
 
             modelBuilder.Entity("Campus_Market.Models.Recenzie", b =>
